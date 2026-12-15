@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-15",
+  "group": "improvements",
+  "order": 0,
+  "external": true,
+  "zh": "会话面板为 dsh-git-panel 注册的 Git 分区限定高度并在分区内滚动，卡片沿用面板自身样式",
+  "en": "The Session panel caps the Git section dsh-git-panel registers and scrolls it inside the card, keeping the panel's own styling"
+}

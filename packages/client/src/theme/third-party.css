@@ -97,3 +97,16 @@ body[data-dsh-claude-style] .dsm-workbuddy-model-label > span:first-child {
 body[data-dsh-claude-style] .dsm-workbuddy-model-label > .dsm-workbuddy-model-label-rate {
   flex: none;
 }
+
+/* dsh-git-panel's Session panel section: the plugin's panel sizes itself to
+   the sidebar column it was written for, so inside the docked card the section
+   carries a definite height. A definite height lets the panel's own column
+   layout and its in-panel confirmation bar work; overflow catches a graph the
+   reader dragged past the card. The attribute is the plugin's own marker;
+   nothing shows without the plugin. */
+body[data-dsh-claude-style] [data-session-panel] [data-git-panel-section] {
+  height: min(64vh, 560px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--dsw-radius-lg);
+}
