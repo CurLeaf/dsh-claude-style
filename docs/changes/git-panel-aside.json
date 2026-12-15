@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-15",
+  "group": "improvements",
+  "order": 0,
+  "external": true,
+  "zh": "对话右侧的 aside 槽位改为并排的两块面板，会话面板与 Git 面板共享右侧预留宽度",
+  "en": "The Chat View aside slot carries the session panel and the Git panel side by side, sharing one reserved end gutter"
+}

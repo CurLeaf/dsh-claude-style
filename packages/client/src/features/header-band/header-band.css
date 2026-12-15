@@ -178,14 +178,16 @@ body[data-dsh-claude-style] [data-dsh-claude-part~="header-utilities"] [data-ope
 
 /* The bottom-panel contribution owns its action and pressed state. Its explicit
    marker keeps the divider off other controls in the utilities slot (D43). */
-body[data-dsh-claude-style] [data-dsh-claude-part~="header-utilities"] button[data-dsh-bottom-toggle] {
-  position: relative;
+body[data-dsh-claude-style] [data-dsh-claude-part~="header-utilities"] :is(button[data-dsh-bottom-toggle], button[data-git-panel-toggle]) {
   box-sizing: border-box;
   width: 28px;
   height: 28px;
-  margin-left: 12px;
   padding: 0;
   border-radius: 8px;
+}
+body[data-dsh-claude-style] [data-dsh-claude-part~="header-utilities"] button[data-dsh-bottom-toggle] {
+  position: relative;
+  margin-left: 12px;
 }
 body[data-dsh-claude-style] [data-dsh-claude-part~="header-utilities"] button[data-dsh-bottom-toggle]::before {
   content: '';
@@ -197,13 +199,15 @@ body[data-dsh-claude-style] [data-dsh-claude-part~="header-utilities"] button[da
   transform: translateY(-50%);
   background: var(--dsh-claude-divider, rgba(0, 0, 0, 0.06));
 }
-body[data-dsh-claude-style] [data-dsh-claude-part~="header-utilities"] button[data-dsh-bottom-toggle][aria-pressed="true"] {
+/* Both panel switches press alike; the Git panel's switch (dsh-git-panel) is
+   the second one, beside the bottom-panel switch. */
+body[data-dsh-claude-style] [data-dsh-claude-part~="header-utilities"] :is(button[data-dsh-bottom-toggle], button[data-git-panel-toggle])[aria-pressed="true"] {
   color: var(--dsw-alias-label-primary, #161616);
   background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, 0.06));
 }
 
 /* Normalize identified plates. Other slot contributions own their glyphs (D43). */
-body[data-dsh-claude-style] [data-dsh-claude-part~="header-utilities"] :is([data-session-panel-toggle], [data-dsh-bottom-toggle], .dsh-claude-rightbar-close) svg,
+body[data-dsh-claude-style] [data-dsh-claude-part~="header-utilities"] :is([data-session-panel-toggle], [data-dsh-bottom-toggle], [data-git-panel-toggle], .dsh-claude-rightbar-close) svg,
 body[data-dsh-claude-style] [data-dsh-claude-part~="header-corner"] [data-sidebar-right-expand] svg {
   width: 16px;
   height: 16px;

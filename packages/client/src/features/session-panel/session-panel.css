@@ -54,9 +54,14 @@ body[data-dsh-claude-style] [data-session-panel][data-dsh-claude-session-panel-c
    is the card's border rather than a second line. The top inset is the one the
    host gives every section after the first, so every card opens the same way;
    the host's 2px above those sections adds to every gap alike, so every gap
-   between two cards is the same. */
+   between two cards is the same. The Git panel beside the panel (dsh-git-panel)
+   wears the same card, so the two columns read as one set. */
 body[data-dsh-claude-style] [data-session-panel="docked"] [data-session-panel-section] {
   flex: none;
+}
+
+body[data-dsh-claude-style] [data-session-panel="docked"] [data-session-panel-section],
+body[data-dsh-claude-style] [data-chat-aside] [data-git-panel-aside] {
   padding: 8px 6px;
   border: 0.5px solid var(--dsw-alias-border-l2);
   border-radius: var(--dsw-radius-lg);
