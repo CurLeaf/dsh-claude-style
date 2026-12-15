@@ -205,6 +205,9 @@ body[data-dsh-claude-style] [data-dsh-claude-part~="header-utilities"] :is(butto
   color: var(--dsw-alias-label-primary, #161616);
   background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, 0.06));
 }
+body[data-dsh-claude-style] [data-dsh-claude-part~="header-utilities"] button[data-git-panel-toggle][aria-pressed="true"]:hover {
+  background: var(--dsw-alias-interactive-bg-active, rgba(0, 0, 0, 0.12));
+}
 
 /* Normalize identified plates. Other slot contributions own their glyphs (D43). */
 body[data-dsh-claude-style] [data-dsh-claude-part~="header-utilities"] :is([data-session-panel-toggle], [data-dsh-bottom-toggle], [data-git-panel-toggle], .dsh-claude-rightbar-close) svg,
