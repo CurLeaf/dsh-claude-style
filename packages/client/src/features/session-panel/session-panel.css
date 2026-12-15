@@ -77,7 +77,9 @@ body[data-dsh-claude-style] [data-session-panel] [data-session-panel-section] h2
    (D113). The chevron is painted via `h2::after` so the skin inserts no nodes
    into the host's React tree; folded sections hide their body wrapper while
    leaving `[data-slot]` populated so the host's empty-section rule never hides
-   the card. */
+   the card. A host with its own fold control keeps that control and its own
+   hiding; the folded mark it reports is mirrored onto the section so the
+   readings' styles below follow either control. */
 body[data-dsh-claude-style] [data-session-panel] [data-session-panel-section][data-dsh-claude-section-foldable] > [data-dsh-claude-fold-head] {
   border-radius: 4px;
   cursor: pointer;

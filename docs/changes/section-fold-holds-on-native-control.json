@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-15",
+  "group": "improvements",
+  "order": 0,
+  "external": true,
+  "zh": "会话面板打开时，「环境」「会话统计」与「Token 用量」保持收起，收起状态与摘要读数在宿主自带分节折叠时同样生效",
+  "en": "The session panel opens with Environment, Session statistics and Token usage folded, and the folded readings and remembered states now hold on hosts that fold sections themselves"
+}

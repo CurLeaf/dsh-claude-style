@@ -415,6 +415,13 @@ export const SESSION_PANEL_SELECTOR = '[data-session-panel]'
 /** One section of the host's session panel, valued with the section's registration id (D113). */
 export const SESSION_PANEL_SECTION_ATTRIBUTE = 'data-session-panel-section'
 export const SESSION_PANEL_SECTION_SELECTOR = `[${SESSION_PANEL_SECTION_ATTRIBUTE}]`
+/**
+ * The host's own fold control in a section title (`dsh-client-ui-session-panel`):
+ * a button whose `aria-expanded` names whether the section's body shows. Hosts
+ * without it keep the skin's title-row toggle (D113).
+ */
+export const SESSION_PANEL_SECTION_FOLD_ATTRIBUTE = 'data-section-collapse'
+export const SESSION_PANEL_SECTION_FOLD_SELECTOR = `[${SESSION_PANEL_SECTION_FOLD_ATTRIBUTE}]`
 /** A section's trailing actions slot in the host's session panel: the seat the skin's folded summary readings register into (D113). */
 export const SESSION_PANEL_ACTIONS_SLOT_SELECTOR = '[data-slot="conversation.session.panel.section.actions"]'
 /** The current execution-host row (`dsh-client-ui-exec-host`), and the previous generation's attribute. */

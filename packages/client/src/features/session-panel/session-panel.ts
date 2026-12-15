@@ -3,7 +3,7 @@
  *
  * The host owns the panel — where it docks, when it opens, its toggle and its
  * order — and the skin hands it four sections, their folded summary readings,
- * two Environment rows, and DOM section-folding support. Data comes from the
+ * two Environment rows, and the remembered section-fold states. Data comes from the
  * host half's route (packages/host/src/session-panel.ts) and the statistics
  * feature's live reading; this module holds the slot registrations and the page
  * mark the header follows while the panel shows.

@@ -12,6 +12,7 @@ import { afterEach, beforeEach, expect, test } from 'vitest'
 import { installSectionFold, isSectionFoldActive, probeSectionContract, SECTION_FOLD_STORAGE_KEY } from '@dsh-claude-style/client/mechanisms'
 import {
   SESSION_PANEL_SECTION_ATTRIBUTE,
+  SESSION_PANEL_SECTION_FOLD_ATTRIBUTE,
   SESSION_PANEL_SELECTOR,
   SLOT_ANCHOR_SELECTOR,
 } from '@dsh-claude-style/contracts/dom'
@@ -26,7 +27,8 @@ const SLOT_ATTR = SLOT_ANCHOR_SELECTOR.slice(1, -1)
 let panel: HTMLElement | null = null
 let dispose: (() => void) | null = null
 
-function buildSection(id: string, title: string): HTMLElement {
+/** The host's section skeleton: a title row with its slot seat, and a body wrapper holding the section slot. */
+function buildFrame(id: string, title: string) {
   const section = document.createElement('section')
   section.setAttribute(SESSION_PANEL_SECTION_ATTRIBUTE, id)
   const head = document.createElement('div')
@@ -43,7 +45,11 @@ function buildSection(id: string, title: string): HTMLElement {
   bodySlot.textContent = `${title} body`
   body.append(bodySlot)
   section.append(head, body)
-  return section
+  return { section, h2, body }
+}
+
+function buildSection(id: string, title: string): HTMLElement {
+  return buildFrame(id, title).section
 }
 
 function sectionById(root: Element, id: string): Element {
@@ -59,6 +65,34 @@ function mountPanel(ids: readonly [string, string][]) {
   document.body.append(aside)
   panel = aside
   return aside
+}
+
+/** A section of a host that carries its own fold control, whose press folds the body the way the host's does. */
+function buildHostSection(id: string, title: string) {
+  const { section, h2, body } = buildFrame(id, title)
+  const toggle = document.createElement('button')
+  toggle.type = 'button'
+  toggle.setAttribute(SESSION_PANEL_SECTION_FOLD_ATTRIBUTE, '')
+  toggle.setAttribute('aria-expanded', 'true')
+  toggle.textContent = (h2.textContent ?? '')
+  h2.textContent = ''
+  h2.append(toggle)
+  toggle.addEventListener('click', () => {
+    const expanded = toggle.getAttribute('aria-expanded') === 'true'
+    toggle.setAttribute('aria-expanded', expanded ? 'false' : 'true')
+    body.hidden = expanded
+  })
+  return { section, toggle, body }
+}
+
+function mountHostPanel(ids: readonly [string, string][]) {
+  const aside = document.createElement('aside')
+  aside.setAttribute(PANEL_ATTR, 'docked')
+  const sections = ids.map(([id, title]) => buildHostSection(id, title))
+  for (const { section } of sections) aside.append(section)
+  document.body.append(aside)
+  panel = aside
+  return { aside, sections }
 }
 
 const flush = () => new Promise(resolve => setTimeout(resolve, 20))
@@ -91,10 +125,11 @@ test('applies default fold state, toggles on click and keyboard, and persists ch
 
   expect(isSectionFoldActive()).toBe(true)
   expect(env.hasAttribute(FOLDABLE_ATTR)).toBe(true)
-  expect(env.hasAttribute(FOLDED_ATTR)).toBe(false)
+  expect(env.hasAttribute(FOLDED_ATTR)).toBe(true)
   expect(context.hasAttribute(FOLDED_ATTR)).toBe(false)
   expect(stats.hasAttribute(FOLDED_ATTR)).toBe(true)
   expect(tokens.hasAttribute(FOLDED_ATTR)).toBe(true)
+  expect(env.firstElementChild?.getAttribute('aria-expanded')).toBe('false')
   expect(stats.firstElementChild?.getAttribute('aria-expanded')).toBe('false')
 
   stats.firstElementChild!.querySelector('h2')!.dispatchEvent(new MouseEvent('click', { bubbles: true, button: 0 }))
@@ -102,13 +137,63 @@ test('applies default fold state, toggles on click and keyboard, and persists ch
   expect(stats.firstElementChild?.getAttribute('aria-expanded')).toBe('true')
 
   env.firstElementChild!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
-  expect(env.hasAttribute(FOLDED_ATTR)).toBe(true)
-  expect(env.firstElementChild?.getAttribute('aria-expanded')).toBe('false')
+  expect(env.hasAttribute(FOLDED_ATTR)).toBe(false)
+  expect(env.firstElementChild?.getAttribute('aria-expanded')).toBe('true')
 
   dispose()
   dispose = installSectionFold()
   expect(stats.hasAttribute(FOLDED_ATTR)).toBe(false)
+  expect(env.hasAttribute(FOLDED_ATTR)).toBe(false)
+
+  env.firstElementChild!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
   expect(env.hasAttribute(FOLDED_ATTR)).toBe(true)
+})
+
+test('restores the remembered state through the host\'s own fold control and keeps that control', async () => {
+  const { sections } = mountHostPanel([
+    ['environment', '环境'],
+    ['claude-style-context', '上下文'],
+    ['claude-style-stats', '会话统计'],
+  ])
+  const [env, context, stats] = sections
+  dispose = installSectionFold()
+  await flush()
+
+  expect(isSectionFoldActive()).toBe(true)
+  // The skin presses the host's control to reach the state the reader left.
+  expect(env!.toggle.getAttribute('aria-expanded')).toBe('false')
+  expect(env!.body.hidden).toBe(true)
+  expect(stats!.toggle.getAttribute('aria-expanded')).toBe('false')
+  expect(context!.toggle.getAttribute('aria-expanded')).toBe('true')
+  expect(env!.section.hasAttribute(FOLDED_ATTR)).toBe(true)
+  expect(context!.section.hasAttribute(FOLDED_ATTR)).toBe(false)
+  // The host owns the title row: the skin adds no toggle, role or state of its own.
+  expect(env!.section.hasAttribute(FOLDABLE_ATTR)).toBe(false)
+  expect(env!.section.firstElementChild?.hasAttribute(FOLD_HEAD_ATTR)).toBe(false)
+  expect(env!.section.firstElementChild?.hasAttribute('role')).toBe(false)
+
+  // A press the reader makes is the reader's choice, and survives a new generation.
+  env!.toggle.click()
+  await flush()
+  expect(env!.toggle.getAttribute('aria-expanded')).toBe('true')
+  expect(env!.section.hasAttribute(FOLDED_ATTR)).toBe(false)
+  expect(JSON.parse(localStorage.getItem(SECTION_FOLD_STORAGE_KEY) ?? '{}').environment).toBe(false)
+
+  dispose()
+  dispose = installSectionFold()
+  await flush()
+  expect(env!.toggle.getAttribute('aria-expanded')).toBe('true')
+
+  // A section the reader leaves open stays open across a new generation too.
+  stats!.toggle.click()
+  await flush()
+  expect(stats!.toggle.getAttribute('aria-expanded')).toBe('true')
+
+  dispose()
+  dispose = installSectionFold()
+  await flush()
+  expect(stats!.toggle.getAttribute('aria-expanded')).toBe('true')
+  expect(env!.section.hasAttribute(FOLDED_ATTR)).toBe(false)
 })
 
 test('rolls back cleanly when the host introduces native folding or alters section structure', async () => {

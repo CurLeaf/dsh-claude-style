@@ -1,21 +1,20 @@
 /**
- * Skin-side section folding for the host's session panel, with automatic
- * rollback when the host's section contract changes (D113).
+ * Section folding for the host's session panel (D113).
  *
- * The host renders every section as `<section data-session-panel-section="<id>">`
- * with two children: a title row containing a direct `<h2>` and a body wrapper
- * containing `[data-slot]`. While that contract holds on every section in the
- * panel, the skin marks each title row as a toggle, hides folded bodies by CSS
- * (leaving `[data-slot]` populated so the host's empty-section rule never fires)
- * and persists the reader's choices. The moment any section diverges — native
- * folding attributes, a `<details>` element, a native header control outside
- * `section.actions`, or a different child layout — the skin strips its marks
- * and yields the panel back to the host.
+ * A section is `<section data-session-panel-section="<id>">` with two children:
+ * a title row containing a direct `<h2>` and a body wrapper containing
+ * `[data-slot]`. Two host generations are covered. While a title carries the
+ * host's own fold control, the skin presses that control to restore the state
+ * the reader left and mirrors the state the host reports; while a title has no
+ * control and the two-child contract holds, the skin draws its own toggle on
+ * the title row. The moment a section matches neither shape the skin strips
+ * every mark and yields the panel back to the host.
  */
 import * as React from 'react'
 import {
   SESSION_PANEL_ACTIONS_SLOT_SELECTOR,
   SESSION_PANEL_SECTION_ATTRIBUTE,
+  SESSION_PANEL_SECTION_FOLD_SELECTOR,
   SESSION_PANEL_SECTION_SELECTOR,
   SESSION_PANEL_SELECTOR,
   SLOT_ANCHOR_SELECTOR,
@@ -42,10 +41,16 @@ const NATIVE_FOLD_ATTRS = [
 
 export const SECTION_FOLD_STORAGE_KEY = 'dsh-claude-style.sessionPanelFolded'
 const STORAGE_KEY = SECTION_FOLD_STORAGE_KEY
-const DEFAULT_FOLDED = new Set(['claude-style-stats', 'claude-style-tokens'])
+/**
+ * Sections a reader has not chosen for yet: the environment card is reference
+ * material rather than a reading, and both figures cards open on the summary
+ * reading their folded title shows.
+ */
+const DEFAULT_FOLDED = new Set(['environment', 'claude-style-stats', 'claude-style-tokens'])
 
 let foldActive = true
-let activeStored: Record<string, boolean> = {}
+/** What each section shows now, whichever control set it (D113). */
+let foldedNow: Record<string, boolean> = {}
 const listeners = new Set<() => void>()
 
 function notifyListeners() {
@@ -58,12 +63,22 @@ function setFoldActive(next: boolean) {
   notifyListeners()
 }
 
+function setFoldedNow(next: Record<string, boolean>) {
+  const keys = Object.keys(next)
+  if (keys.length === Object.keys(foldedNow).length && keys.every(key => foldedNow[key] === next[key])) return
+  foldedNow = next
+  notifyListeners()
+}
+
 function subscribeFoldState(listener: () => void) {
   listeners.add(listener)
   return () => { listeners.delete(listener) }
 }
 
-/** Whether the skin's section folding is currently active rather than yielded to the host. */
+/**
+ * Whether the skin manages the panel's section folding — with its own title-row
+ * toggles or through the host's control — rather than yielding to the host.
+ */
 export function isSectionFoldActive() {
   return foldActive
 }
@@ -73,9 +88,9 @@ export function useSectionFoldActive() {
   return React.useSyncExternalStore(subscribeFoldState, () => foldActive, () => foldActive)
 }
 
-/** Whether section `id` is currently folded under active skin folding (D113). */
+/** Whether section `id` is folded under either folding control (D113). */
 export function useSectionFolded(id: string) {
-  const snapshot = () => foldActive && isFolded(id, activeStored)
+  const snapshot = () => foldActive && foldedNow[id] === true
   return React.useSyncExternalStore(subscribeFoldState, snapshot, snapshot)
 }
 
@@ -139,9 +154,9 @@ export function probeSectionContract(section: Element): boolean {
   return true
 }
 
-function stripSection(section: Element) {
-  section.removeAttribute(SESSION_PANEL_FOLDABLE_ATTR)
-  section.removeAttribute(SESSION_PANEL_FOLDED_ATTR)
+/** Remove the skin's title-row toggle, leaving the host's own control and the folded mark to the caller. */
+function stripSkinControl(section: Element) {
+  if (section.hasAttribute(SESSION_PANEL_FOLDABLE_ATTR)) section.removeAttribute(SESSION_PANEL_FOLDABLE_ATTR)
   const head = section.firstElementChild
   if (head !== null && head.hasAttribute(SESSION_PANEL_FOLD_HEAD_ATTR)) {
     head.removeAttribute(SESSION_PANEL_FOLD_HEAD_ATTR)
@@ -151,14 +166,34 @@ function stripSection(section: Element) {
   }
 }
 
+function stripSection(section: Element) {
+  stripSkinControl(section)
+  if (section.hasAttribute(SESSION_PANEL_FOLDED_ATTR)) section.removeAttribute(SESSION_PANEL_FOLDED_ATTR)
+}
+
 function stripPanel(panel: Element) {
   for (const section of panel.querySelectorAll(SESSION_PANEL_SECTION_SELECTOR)) stripSection(section)
 }
 
+/** The host's own fold control in a section title, where that host generation has one (D113). */
+function hostFoldControl(section: Element): HTMLElement | null {
+  const control = section.querySelector(SESSION_PANEL_SECTION_FOLD_SELECTOR)
+  return control instanceof HTMLElement ? control : null
+}
+
+function hostExpanded(control: Element): boolean {
+  return control.getAttribute('aria-expanded') !== 'false'
+}
+
+/** Keep the skin's folded mark on a section the host folds, so the readings and their styles follow either control (D113). */
+function markFolded(section: Element, folded: boolean) {
+  if (folded) setAttributeIfChanged(section, SESSION_PANEL_FOLDED_ATTR, '')
+  else if (section.hasAttribute(SESSION_PANEL_FOLDED_ATTR)) section.removeAttribute(SESSION_PANEL_FOLDED_ATTR)
+}
+
 function applySection(section: Element, folded: boolean) {
   setAttributeIfChanged(section, SESSION_PANEL_FOLDABLE_ATTR, '')
-  if (folded) setAttributeIfChanged(section, SESSION_PANEL_FOLDED_ATTR, '')
-  else section.removeAttribute(SESSION_PANEL_FOLDED_ATTR)
+  markFolded(section, folded)
   const head = section.firstElementChild
   if (head === null) return
   setAttributeIfChanged(head, SESSION_PANEL_FOLD_HEAD_ATTR, '')
@@ -169,12 +204,12 @@ function applySection(section: Element, folded: boolean) {
 
 /**
  * Attach section-fold observation and interaction to all mounted host session
- * panels. Returns a disposer that removes all listeners and marks.
+ * panels, through the host's own control where it has one and through the
+ * skin's title row where it has none (D113). Returns a disposer that removes
+ * all listeners and marks.
  */
 export function installSectionFold() {
   const stored = readStoredFolded()
-  activeStored = stored
-  notifyListeners()
 
   let watchedPanels: HTMLElement[] = []
   let stopPanelWatches: (() => void)[] = []
@@ -199,6 +234,32 @@ export function installSectionFold() {
     return true
   }
 
+  /**
+   * Take a change of a host control as the reader's choice: the host folds only
+   * on a press, and the skin's own seeding press already leaves the section in
+   * the state the reader's record asks for, so it writes nothing.
+   */
+  function adoptHostChoice(records: MutationRecord[], panel: Element) {
+    for (const record of records) {
+      if (record.type !== 'attributes' || record.attributeName !== 'aria-expanded') continue
+      const target = record.target
+      if (!(target instanceof Element) || !target.matches(SESSION_PANEL_SECTION_FOLD_SELECTOR)) continue
+      const section = target.closest(SESSION_PANEL_SECTION_SELECTOR)
+      if (section === null || !panel.contains(section)) continue
+      const id = section.getAttribute(SESSION_PANEL_SECTION_ATTRIBUTE)
+      if (id === null || id === '') continue
+      const folded = !hostExpanded(target)
+      if (isFolded(id, stored) === folded) continue
+      stored[id] = folded
+      writeStoredFolded(stored)
+    }
+  }
+
+  /** Press the host's control when what it shows differs from the state the reader left (D113). */
+  function seedHostControl(control: HTMLElement, id: string) {
+    if (hostExpanded(control) !== !isFolded(id, stored)) control.click()
+  }
+
   function syncPanels() {
     const allPanels = panels.all()
     const changed = allPanels.length !== watchedPanels.length || allPanels.some((panel, at) => panel !== watchedPanels[at])
@@ -214,29 +275,53 @@ export function installSectionFold() {
         attributeFilter: [...NATIVE_FOLD_ATTRS, SESSION_PANEL_SECTION_ATTRIBUTE],
         skipQuiet: true,
       }, records => {
+        adoptHostChoice(records, panel)
         if (!isSelfToggleBatch(records)) syncPanels()
       }))
     }
     if (allPanels.length === 0) return
-    const sectionsByPanel: Element[][] = []
+    const plans: { sections: Element[], controls: (HTMLElement | null)[] }[] = []
     for (const panel of allPanels) {
       const sections = [...panel.querySelectorAll(SESSION_PANEL_SECTION_SELECTOR)]
       if (sections.length === 0) continue
-      if (sections.some(section => !probeSectionContract(section))) {
+      const controls = sections.map(hostFoldControl)
+      const withHostControl = controls.filter(control => control !== null).length
+      // A panel whose sections disagree on the control they carry has no single answer: yield it whole.
+      if (withHostControl !== 0 && withHostControl !== sections.length) {
         for (const each of allPanels) stripPanel(each)
         setFoldActive(false)
+        setFoldedNow({})
         return
       }
-      sectionsByPanel.push(sections)
+      if (withHostControl === 0 && sections.some(section => !probeSectionContract(section))) {
+        for (const each of allPanels) stripPanel(each)
+        setFoldActive(false)
+        setFoldedNow({})
+        return
+      }
+      plans.push({ sections, controls })
     }
     setFoldActive(true)
-    for (const sections of sectionsByPanel) {
-      for (const section of sections) {
+    const nextFolded: Record<string, boolean> = {}
+    for (const { sections, controls } of plans) {
+      for (const [at, section] of sections.entries()) {
         const id = section.getAttribute(SESSION_PANEL_SECTION_ATTRIBUTE)
         if (id === null || id === '') continue
-        applySection(section, isFolded(id, stored))
+        const control = controls[at] ?? null
+        if (control === null) {
+          const folded = isFolded(id, stored)
+          applySection(section, folded)
+          nextFolded[id] = folded
+          continue
+        }
+        stripSkinControl(section)
+        seedHostControl(control, id)
+        const folded = !hostExpanded(control)
+        markFolded(section, folded)
+        nextFolded[id] = folded
       }
     }
+    setFoldedNow(nextFolded)
   }
 
   function toggleFromTarget(target: EventTarget | null) {
@@ -255,7 +340,7 @@ export function installSectionFold() {
     stored[id] = next
     writeStoredFolded(stored)
     applySection(section, next)
-    notifyListeners()
+    setFoldedNow({ ...foldedNow, [id]: next })
     return true
   }
 
@@ -281,7 +366,7 @@ export function installSectionFold() {
     clearPanelWatches()
     for (const panel of panels.all()) stripPanel(panel)
     panels.release()
-    activeStored = {}
+    foldedNow = {}
     setFoldActive(true)
     notifyListeners()
   }
