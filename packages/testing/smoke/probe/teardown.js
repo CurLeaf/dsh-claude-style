@@ -87,7 +87,7 @@
       // not be among them, whether that step runs before or after the teardown.
       var tagsOwned = document.querySelectorAll('style[data-plugin]')
       for (var to = 0; to < tagsOwned.length; to++) {
-        if (tagsOwned[to].getAttribute('data-plugin') === 'dsh-claude-style') tagsOwned[to].remove()
+        if (tagsOwned[to].getAttribute('data-plugin') === '@qzsy/dsh-claude-style') tagsOwned[to].remove()
       }
       r.siblingSheetSurvives = !!probe.siblingSheet && probe.siblingSheet.isConnected
       if (probe.siblingSheet) probe.siblingSheet.remove()

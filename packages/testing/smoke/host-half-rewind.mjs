@@ -10,9 +10,9 @@ import { createHook } from 'node:async_hooks'
 import { runsPath } from '../../../scripts/shared/debug-paths.mjs'
 import { ROOT, check } from './shared.mjs'
 
-const PLAN = '/dsh-claude-style/session-rewind-plan'
-const COMMIT = '/dsh-claude-style/session-rewind-commit'
-const REVISIONS = '/dsh-claude-style/session-revisions'
+const PLAN = '/@qzsy/dsh-claude-style/session-rewind-plan'
+const COMMIT = '/@qzsy/dsh-claude-style/session-rewind-commit'
+const REVISIONS = '/@qzsy/dsh-claude-style/session-revisions'
 
 function git(cwd, ...args) {
   return execFileSync('git', args, { cwd, encoding: 'utf8' }).trim()
@@ -29,7 +29,7 @@ async function hostRewind({ mod, fakeHost, request, browser, crossSite }) {
   fs.writeFileSync(path.join(repo, 'note.txt'), 'before\n')
   fs.writeFileSync(path.join(repo, 'ignored.txt'), 'ignored-before\n')
   git(repo, 'add', 'note.txt')
-  const rewindHome = path.join(home, 'dsh-claude-style', 'rewind')
+  const rewindHome = path.join(home, '@qzsy/dsh-claude-style', 'rewind')
   fs.mkdirSync(rewindHome, { recursive: true })
   fs.writeFileSync(path.join(rewindHome, 'state.json'), JSON.stringify({
     version: 1,
@@ -381,8 +381,8 @@ async function hostRewind({ mod, fakeHost, request, browser, crossSite }) {
   await defaultHost.emit('session/event', defaultSession, { seq: 1, type: 'turn/start', data: { turn: 1 } })
   await defaultHost.emit('session/event', defaultSession, { seq: 2, type: 'turn/end', data: { turn: 1 } })
   check('default configuration leaves messageActions off and records no workspace checkpoints',
-    !fs.existsSync(path.join(defaultHome, 'dsh-claude-style', 'rewind', 'objects')),
-    String(fs.existsSync(path.join(defaultHome, 'dsh-claude-style', 'rewind', 'objects'))))
+    !fs.existsSync(path.join(defaultHome, '@qzsy/dsh-claude-style', 'rewind', 'objects')),
+    String(fs.existsSync(path.join(defaultHome, '@qzsy/dsh-claude-style', 'rewind', 'objects'))))
   defaultHost.dispose()
 
   // Remote execution hosts mark the checkpoint non-restorable without reading local files.

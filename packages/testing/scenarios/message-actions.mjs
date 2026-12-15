@@ -161,7 +161,7 @@ function messageActionsScenario({ check }) {
         return visible('[data-chat-flow-kind="inherited-history"]') === 0 && visible('[data-chat-flow-kind="turn-tail"]') === 0
       }, null, { timeout: 15000 }).catch(() => {})
       const artifactState = await page.evaluate(async ({ before, after }) => {
-        const response = await fetch('/dsh-claude-style/session-revisions')
+        const response = await fetch('/@qzsy/dsh-claude-style/session-revisions')
         const answer = await response.json()
         const conversation = Array.isArray(answer.value) ? answer.value.find(item => item.activeSessionId === after) : undefined
         const source = conversation?.revisions.find(revision => revision.sessionId === before)

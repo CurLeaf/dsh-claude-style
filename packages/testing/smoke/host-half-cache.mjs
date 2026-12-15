@@ -86,7 +86,7 @@ export async function hostCache() {
 
   // A file directly under <home>/<package> (the usage record's pluginPath layout,
   // not under cache/) tightens its own directory chain and leaves the home loose.
-  const usage = path.join(home, 'dsh-claude-style', 'usage.json')
+  const usage = path.join(home, '@qzsy/dsh-claude-style', 'usage.json')
   const usageWrote = writeJsonDocument(ctx, usage, 'cache permission probe', { v: 5 })
   check('a pluginPath-style document writes successfully', usageWrote === true && fs.existsSync(usage))
   if (posix) {

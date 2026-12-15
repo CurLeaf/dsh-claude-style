@@ -9,8 +9,8 @@ import { createRemoteDocumentStore } from './remote-document.js'
 
 const PRICES_FILE = 'prices.json'
 const PRICES_URLS = [
-  'https://cdn.jsdelivr.net/gh/Nwflower/dsh-claude-style@master/packages/host/data/prices.json',
-  'https://raw.githubusercontent.com/Nwflower/dsh-claude-style@master/packages/host/data/prices.json',
+  'https://cdn.jsdelivr.net/gh/CurLeaf/dsh-claude-style@master/packages/host/data/prices.json',
+  'https://raw.githubusercontent.com/CurLeaf/dsh-claude-style@master/packages/host/data/prices.json',
 ]
 
 interface PricesPayload {

@@ -16,7 +16,7 @@ export async function hostSearch({ mod, fakeHost, request, browser, crossSite, s
   // stored session is read again only when the palette's prewarm re-lists a
   // moved revision.
   console.log('\nhost half — message content search')
-  const SEARCH = '/dsh-claude-style/session-search'
+  const SEARCH = '/@qzsy/dsh-claude-style/session-search'
   // The stored listing's own throttle (packages/host/src/search.ts LIST_INTERVAL_MS).
   const STORE_LIST_WAIT_MS = 2100
   const answered = (seq, time, content) => ({ seq, time, type: 'assistant/message', data: { message: { content } } })

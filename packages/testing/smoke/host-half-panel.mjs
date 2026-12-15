@@ -64,12 +64,12 @@ async function hostPanel({ mod, fakeHost, request, browser, crossSite, scratchHo
         : undefined),
     },
   })
-  const refusedPanel = await request(panelHost, '/dsh-claude-style/session-panel?id=session-overview', 'GET', '', crossSite)
+  const refusedPanel = await request(panelHost, '/@qzsy/dsh-claude-style/session-panel?id=session-overview', 'GET', '', crossSite)
   check('cross-site page: the session overview is refused',
     refusedPanel.status === 401 || refusedPanel.status === 403, `HTTP ${refusedPanel.status}`)
-  const shapedPanel = await request(panelHost, '/dsh-claude-style/session-panel?id=..%2Fetc', 'GET', '', browser)
+  const shapedPanel = await request(panelHost, '/@qzsy/dsh-claude-style/session-panel?id=..%2Fetc', 'GET', '', browser)
   check('a session id that names a path is refused by the overview', shapedPanel.status === 400, `HTTP ${shapedPanel.status}`)
-  const panelAnswer = await request(panelHost, '/dsh-claude-style/session-panel?id=session-overview', 'GET', '', browser)
+  const panelAnswer = await request(panelHost, '/@qzsy/dsh-claude-style/session-panel?id=session-overview', 'GET', '', browser)
   const panelBody = panelAnswer.status === 200 ? JSON.parse(panelAnswer.body) : null
   check('the overview answers the working directory, the context reading and the presented file',
     panelBody !== null && panelBody.ok === true &&
@@ -88,12 +88,12 @@ async function hostPanel({ mod, fakeHost, request, browser, crossSite, scratchHo
   check('the overview leaves the session\'s figures to the host\'s own projections, which the page reads',
     panelBody !== null && !('stats' in panelBody.value),
     JSON.stringify(Object.keys(panelBody?.value ?? {})))
-  const pendingAnswer = await request(panelHost, '/dsh-claude-style/session-panel?id=split-write', 'GET', '', browser)
+  const pendingAnswer = await request(panelHost, '/@qzsy/dsh-claude-style/session-panel?id=split-write', 'GET', '', browser)
   check('a pending write is absent until its result arrives', JSON.parse(pendingAnswer.body).value.outputs.length === 0)
   splitWrite.push({ seq: 2, type: 'tool/result', data: { message: { source: { callId: 'split-write' }, content: [] } } })
   // The panel's answer cache lasts 1200ms; the next request must fold a new batch.
   await new Promise(resolve => setTimeout(resolve, 1300))
-  const splitAnswer = await request(panelHost, '/dsh-claude-style/session-panel?id=split-write', 'GET', '', browser)
+  const splitAnswer = await request(panelHost, '/@qzsy/dsh-claude-style/session-panel?id=split-write', 'GET', '', browser)
   const splitOutputs = JSON.parse(splitAnswer.body).value.outputs
   check('a write completed in a later poll remains an output', splitOutputs.length === 1 && splitOutputs[0].path === 'split-note.md', JSON.stringify(splitOutputs))
   // The compaction backend's own defaults: 80% of a 1M window, under the room the
@@ -101,19 +101,19 @@ async function hostPanel({ mod, fakeHost, request, browser, crossSite, scratchHo
   check('the context reading states where automatic compaction fires',
     panelBody?.value?.context?.compaction?.thresholdTokens === 800_000,
     JSON.stringify(panelBody?.value?.context?.compaction ?? null))
-  const compacted = await request(panelHost, '/dsh-claude-style/session-compact?id=session-overview', 'POST', '', browser)
+  const compacted = await request(panelHost, '/@qzsy/dsh-claude-style/session-compact?id=session-overview', 'POST', '', browser)
   const compactBody = compacted.status === 200 ? JSON.parse(compacted.body) : null
   check('one press runs the host\'s own compact command',
     compactBody !== null && compactBody.ok === true && compactBody.text === 'Compacted 2 history items (~4096 tokens).',
     JSON.stringify(compactBody ?? compacted))
-  const refusedCompact = await request(panelHost, '/dsh-claude-style/session-compact?id=session-overview', 'POST', '', crossSite)
+  const refusedCompact = await request(panelHost, '/@qzsy/dsh-claude-style/session-compact?id=session-overview', 'POST', '', crossSite)
   check('a cross-site page cannot compact the session',
     refusedCompact.status === 401 || refusedCompact.status === 403, `HTTP ${refusedCompact.status}`)
-  const shapedCompact = await request(panelHost, '/dsh-claude-style/session-compact?id=..%2Fetc', 'POST', '', browser)
+  const shapedCompact = await request(panelHost, '/@qzsy/dsh-claude-style/session-compact?id=..%2Fetc', 'POST', '', browser)
   check('a compact ask that names a path is refused', shapedCompact.status === 400, `HTTP ${shapedCompact.status}`)
-  const readCompact = await request(panelHost, '/dsh-claude-style/session-compact?id=session-overview', 'GET', '', browser)
+  const readCompact = await request(panelHost, '/@qzsy/dsh-claude-style/session-compact?id=session-overview', 'GET', '', browser)
   check('a read of the compact route is refused', readCompact.status === 405, `HTTP ${readCompact.status}`)
-  const agentlessCompact = await request(panelHost, '/dsh-claude-style/session-compact?id=split-write', 'POST', '', browser)
+  const agentlessCompact = await request(panelHost, '/@qzsy/dsh-claude-style/session-compact?id=split-write', 'POST', '', browser)
   const agentlessBody = agentlessCompact.status === 200 ? JSON.parse(agentlessCompact.body) : null
   check('a session with no live agent answers why it could not compact',
     agentlessBody !== null && agentlessBody.ok === false && agentlessBody.code === 'no-agent',
@@ -130,7 +130,7 @@ async function hostPanel({ mod, fakeHost, request, browser, crossSite, scratchHo
     // this build ships, held as a fresh cache: no fetch runs mid-lane, and a
     // table arriving mid-lane would re-price every fold with a full read by design.
     const shippedPrices = JSON.parse(readFileSync(new URL('../../../lib/prices.json', import.meta.url), 'utf8'))
-    const priceCacheDir = join(liveHome, 'cache', 'dsh-claude-style')
+    const priceCacheDir = join(liveHome, 'cache', '@qzsy/dsh-claude-style')
     mkdirSync(priceCacheDir, { recursive: true })
     writeFileSync(join(priceCacheDir, 'prices.json'), JSON.stringify({ fetchedAt: Date.now(), document: shippedPrices }))
     const liveEvents = [
@@ -149,21 +149,21 @@ async function hostPanel({ mod, fakeHost, request, browser, crossSite, scratchHo
       reads,
       tails,
     })
-    const firstPanel = await request(liveHost, '/dsh-claude-style/session-panel?id=session-live', 'GET', '', browser)
+    const firstPanel = await request(liveHost, '/@qzsy/dsh-claude-style/session-panel?id=session-live', 'GET', '', browser)
     const readsAfterCold = reads.length
     check('live session-panel cold open succeeds', firstPanel.status === 200 && readsAfterCold > 0, JSON.stringify({ status: firstPanel.status, reads }))
     // Wait past ANSWER_TTL_MS (1200ms); unchanged live.seq must NOT trigger another observeSession.
     await new Promise(resolve => setTimeout(resolve, 1300))
-    const secondPanel = await request(liveHost, '/dsh-claude-style/session-panel?id=session-live', 'GET', '', browser)
+    const secondPanel = await request(liveHost, '/@qzsy/dsh-claude-style/session-panel?id=session-live', 'GET', '', browser)
     check('live session-panel with unchanged seq reuses cached answer past ANSWER_TTL_MS',
       secondPanel.status === 200 && reads.length === readsAfterCold, JSON.stringify({ status: secondPanel.status, readsAfterCold, reads }))
 
     // The panel carries no cost, so the first cost ask is the one that folds the log.
-    const firstCost = await request(liveHost, '/dsh-claude-style/session-cost?id=session-live', 'GET', '', browser)
+    const firstCost = await request(liveHost, '/@qzsy/dsh-claude-style/session-cost?id=session-live', 'GET', '', browser)
     const readsAfterCostCold = reads.length
-    const secondCost = await request(liveHost, '/dsh-claude-style/session-cost?id=session-live', 'GET', '', browser)
+    const secondCost = await request(liveHost, '/@qzsy/dsh-claude-style/session-cost?id=session-live', 'GET', '', browser)
     liveEvents.push({ seq: 2, type: 'assistant/message', time: 1_700_000_000_200, data: { turn: 2, step: 0, usage: { inputTokens: 1000, outputTokens: 100 }, message: { source: { model: 'kimi-k3' } } } })
-    const thirdCost = await request(liveHost, '/dsh-claude-style/session-cost?id=session-live', 'GET', '', browser)
+    const thirdCost = await request(liveHost, '/@qzsy/dsh-claude-style/session-cost?id=session-live', 'GET', '', browser)
     const c1 = JSON.parse(firstCost.body).value
     const c2 = JSON.parse(secondCost.body).value
     const c3 = JSON.parse(thirdCost.body).value

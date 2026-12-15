@@ -8,7 +8,7 @@ import { findPackageRoot } from '@dsh-claude-style/engine/node/package-root'
 /** Derived JSON cache paths and tight-permission readers/writers for this plugin. */
 export const { cachePath, readJsonDocument, writeJsonDocument } = createCacheFiles(PACKAGE_NAME)
 
-/** Resolve a path inside `$DSH_HOME/dsh-claude-style/` (user fonts, brand assets, usage record). */
+/** Resolve a path inside `$DSH_HOME/@qzsy/dsh-claude-style/` (user fonts, brand assets, usage record). */
 export function pluginPath(ctx: DshContext, ...segments: string[]): string {
   return harnessPath(ctx, PACKAGE_NAME, ...segments)
 }

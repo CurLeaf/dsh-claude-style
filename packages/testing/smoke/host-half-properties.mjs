@@ -275,7 +275,7 @@ export async function hostProperties({ mod, fakeHost, request, browser }) {
         { header: { id: 's-emoji' }, revision: 'r2' },
       ],
     })
-    const query = async (term) => JSON.parse((await request(host, `/dsh-claude-style/session-search?q=${encodeURIComponent(term)}`, 'GET', '', browser)).body)
+    const query = async (term) => JSON.parse((await request(host, `/@qzsy/dsh-claude-style/session-search?q=${encodeURIComponent(term)}`, 'GET', '', browser)).body)
     try {
       const turkish = await query('foo')
       assert.equal(turkish.sessions.length, 1)
@@ -303,7 +303,7 @@ export async function hostProperties({ mod, fakeHost, request, browser }) {
   runCheck('SessionRewind isolates corrupt state.json and rejects prototype names or self-loop lineage (bounded model)', () => {
     const home = runsPath(ROOT, 'smoke', 'home-props-rewind')
     fs.rmSync(home, { recursive: true, force: true })
-    const rewindDir = path.join(home, 'dsh-claude-style', 'rewind')
+    const rewindDir = path.join(home, '@qzsy/dsh-claude-style', 'rewind')
     fs.mkdirSync(rewindDir, { recursive: true })
     fs.writeFileSync(path.join(rewindDir, 'state.json'), '{not-valid-json')
     const warnings = []

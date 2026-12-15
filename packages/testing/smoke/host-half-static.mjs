@@ -51,7 +51,7 @@ export async function hostStaticFiles() {
     get: () => undefined,
     logger: { warn: (message) => warnings.push(message) },
   }
-  const { sendFile, sendAsset } = createStaticFiles(ctx, 'dsh-claude-style', assetsDir)
+  const { sendFile, sendAsset } = createStaticFiles(ctx, '@qzsy/dsh-claude-style', assetsDir)
   const manifestPath = path.join(assetsDir, 'manifest.json')
 
   const ask = (name, { method = 'GET', headers = {} } = {}) => {

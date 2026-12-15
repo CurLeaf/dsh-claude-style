@@ -399,7 +399,7 @@ export function sessionPanelScenario({ check }) {
       // The first frame stands context and both figures sections, with what the
       // page knows written and the rest under placeholders, while the route's
       // fold is still on its way. Holding the ask makes that frame readable (D113).
-      const held = '**/dsh-claude-style/session-panel**'
+      const held = '**/@qzsy/dsh-claude-style/session-panel**'
       await page.route(held, async (route) => {
         await new Promise(resolve => setTimeout(resolve, 3000))
         await route.continue()

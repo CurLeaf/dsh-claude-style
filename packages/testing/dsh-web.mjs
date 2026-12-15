@@ -156,14 +156,14 @@ async function start(options = {}) {
   // package (D75): the lane plants this checkout's copies in the scratch home's
   // drop point, so a capture shows the intended typography instead of falling
   // back per face and logging a 404 for each.
-  const dropPoint = path.join(home, 'dsh-claude-style', 'fonts')
+  const dropPoint = path.join(home, '@qzsy/dsh-claude-style', 'fonts')
   const faces = path.join(ROOT, 'packages', 'assets', 'src', 'fonts', 'anthropic')
   if (fs.existsSync(faces)) {
     fs.mkdirSync(dropPoint, { recursive: true })
     for (const name of fs.readdirSync(faces)) fs.copyFileSync(path.join(faces, name), path.join(dropPoint, name))
   }
   if (options.resetState === true) {
-    for (const entry of ['sessions', path.join('storages', 'session_projcache'), path.join('dsh-claude-style', 'usage.json'), path.join('dsh-claude-style', 'appearance-overlays.json')]) {
+    for (const entry of ['sessions', path.join('storages', 'session_projcache'), path.join('@qzsy/dsh-claude-style', 'usage.json'), path.join('@qzsy/dsh-claude-style', 'appearance-overlays.json')]) {
       fs.rmSync(path.join(home, entry), { recursive: true, force: true })
     }
     // The skin's settings page is part of the end-to-end walk, and the choices

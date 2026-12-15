@@ -80,12 +80,12 @@ async function serveStandIn(html) {
       }
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' })
       res.end(bytes)
-    } else if (name === 'dsh-claude-style/model-descriptions.json' && fromPage(req) === 'effort') {
+    } else if (name === '@qzsy/dsh-claude-style/model-descriptions.json' && fromPage(req) === 'effort') {
       // The effort page reads the real built copy and brand rules: its rows
       // draw the vendor lockups those rules name.
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' })
       res.end(readCached(path.join(ROOT, 'lib', 'model-descriptions.json')))
-    } else if (name === 'dsh-claude-style/brand/mark' || name === 'dsh-claude-style/brand/wordmark') {
+    } else if (name === '@qzsy/dsh-claude-style/brand/mark' || name === '@qzsy/dsh-claude-style/brand/wordmark') {
       // The custom-brand case's images, loaded outside `fetch`: a one-pixel
       // mark, and a wordmark whose only size is a 4:1 viewBox, so the measured
       // proportions are observable.
@@ -101,10 +101,10 @@ async function serveStandIn(html) {
       }
       res.writeHead(200, { 'content-type': 'image/svg+xml' })
       res.end(brandWordmarkBody)
-    } else if (name.startsWith('dsh-claude-style/fonts/')) {
+    } else if (name.startsWith('@qzsy/dsh-claude-style/fonts/')) {
       // Font loads bypass window.fetch, so serve the real bundled bytes here.
       // The built directory is the whitelist; absent optional faces stay 404.
-      const file = name.slice('dsh-claude-style/fonts/'.length)
+      const file = name.slice('@qzsy/dsh-claude-style/fonts/'.length)
       if (!fonts.has(file)) {
         res.writeHead(404)
         res.end()
@@ -112,11 +112,11 @@ async function serveStandIn(html) {
       }
       res.writeHead(200, { 'content-type': 'font/woff2' })
       res.end(readCached(path.join(fontRoot, file)))
-    } else if (name.startsWith('dsh-claude-style/assets/')) {
+    } else if (name.startsWith('@qzsy/dsh-claude-style/assets/')) {
       // The routed assets, from the build output the host half serves them
       // from. The manifest is the same gate here: a name the build did not
       // produce answers 404.
-      const file = name.slice('dsh-claude-style/assets/'.length)
+      const file = name.slice('@qzsy/dsh-claude-style/assets/'.length)
       const asset = assets[file]
       if (asset === undefined) {
         res.writeHead(404)

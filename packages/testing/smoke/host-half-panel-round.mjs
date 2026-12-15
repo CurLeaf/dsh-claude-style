@@ -40,7 +40,7 @@ export async function hostPanelRound({ mod, fakeHost, request, browser, scratchH
   // Job and subagent events stay in the stream: the round fold reads past them.
   const host = fakeHost(mod, { fenced: true, home: scratchHome, events: { incremental, restored: numbered }, projections: {} })
   const read = async id => {
-    const answer = await request(host, `/dsh-claude-style/session-panel?id=${id}&live=1`, 'GET', '', browser)
+    const answer = await request(host, `/@qzsy/dsh-claude-style/session-panel?id=${id}&live=1`, 'GET', '', browser)
     const body = JSON.parse(answer.body)
     check(`latest round ${id}: route answers successfully`, answer.status === 200 && body.ok === true, answer.body)
     return body.value

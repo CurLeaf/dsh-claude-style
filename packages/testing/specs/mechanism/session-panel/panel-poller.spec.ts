@@ -33,7 +33,7 @@ function harness(): Harness {
   const answers: Harness['answers'] = []
   const asks: { resolve: (value: SessionPanelAnswer) => void, reject: (error: unknown) => void }[] = []
   const deps: PanelPollerDeps = {
-    url: () => '/dsh-claude-style/session-panel?id=s',
+    url: () => '/@qzsy/dsh-claude-style/session-panel?id=s',
     fetch: (_url, signal) => new Promise<SessionPanelAnswer>((resolve, reject) => {
       asks.push({ resolve, reject })
       signal.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' })))

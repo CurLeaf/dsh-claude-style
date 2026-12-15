@@ -6,7 +6,7 @@
    fetch 404s and the stacks' system fallbacks take over. */
 @font-face {
   font-family: 'JetBrains Mono';
-  src: url('dsh-claude-style/fonts/JetBrainsMonoVariable.woff2') format('woff2');
+  src: url('@qzsy/dsh-claude-style/fonts/JetBrainsMonoVariable.woff2') format('woff2');
   font-weight: 100 800;
   font-style: normal;
   font-display: swap;
@@ -14,7 +14,7 @@
 
 @font-face {
   font-family: 'JetBrains Mono';
-  src: url('dsh-claude-style/fonts/JetBrainsMonoItalicVariable.woff2') format('woff2');
+  src: url('@qzsy/dsh-claude-style/fonts/JetBrainsMonoItalicVariable.woff2') format('woff2');
   font-weight: 100 800;
   font-style: italic;
   font-display: swap;
@@ -37,7 +37,7 @@
    cut dropped falls through to the next face in the stack. */
 @font-face {
   font-family: 'Claude Style Inter';
-  src: url('dsh-claude-style/fonts/InterVariable.woff2') format('woff2');
+  src: url('@qzsy/dsh-claude-style/fonts/InterVariable.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -46,7 +46,7 @@
 
 @font-face {
   font-family: 'Claude Style Noto Serif';
-  src: url('dsh-claude-style/fonts/NotoSerifVariable.woff2') format('woff2');
+  src: url('@qzsy/dsh-claude-style/fonts/NotoSerifVariable.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -60,7 +60,7 @@
    Each range is the cut's own coverage: the faces to look through in turn. */
 @font-face {
   font-family: 'Claude Style Inter';
-  src: url('dsh-claude-style/fonts/InterCyrillicVariable.woff2') format('woff2');
+  src: url('@qzsy/dsh-claude-style/fonts/InterCyrillicVariable.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -69,7 +69,7 @@
 
 @font-face {
   font-family: 'Claude Style Noto Serif';
-  src: url('dsh-claude-style/fonts/NotoSerifCyrillicVariable.woff2') format('woff2');
+  src: url('@qzsy/dsh-claude-style/fonts/NotoSerifCyrillicVariable.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -83,7 +83,7 @@
    the next family in the stack. */
 @font-face {
   font-family: 'Claude Style Symbols';
-  src: url('dsh-claude-style/fonts/JetBrainsMonoVariable.woff2') format('woff2');
+  src: url('@qzsy/dsh-claude-style/fonts/JetBrainsMonoVariable.woff2') format('woff2');
   font-weight: 100 800;
   font-style: normal;
   font-display: swap;
@@ -95,7 +95,7 @@
    through to the next face in the bubble's stack. */
 @font-face {
   font-family: 'Claude Style Pixel';
-  src: url('dsh-claude-style/fonts/ClaudeStylePixel.woff2') format('woff2');
+  src: url('@qzsy/dsh-claude-style/fonts/ClaudeStylePixel.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
