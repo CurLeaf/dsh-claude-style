@@ -201,8 +201,13 @@ body[data-dsh-claude-style] [data-dsh-claude-part~="header-utilities"] button[da
 }
 /* Both panel switches press alike; the Git panel's switch (dsh-git-panel) is
    the second one, beside the bottom-panel switch. */
-body[data-dsh-claude-style] [data-dsh-claude-part~="header-utilities"] :is(button[data-dsh-bottom-toggle], button[data-git-panel-toggle])[aria-pressed="true"] {
+body[data-dsh-claude-style] [data-dsh-claude-part~="header-utilities"] button[data-dsh-bottom-toggle][aria-pressed="true"] {
   color: var(--dsw-alias-label-primary, #161616);
+  background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, 0.06));
+}
+/* The Git switch keeps the neighbours' resting glyph brightness while it shows
+   the panel: the fill alone carries the pressed state. */
+body[data-dsh-claude-style] [data-dsh-claude-part~="header-utilities"] button[data-git-panel-toggle][aria-pressed="true"] {
   background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, 0.06));
 }
 body[data-dsh-claude-style] [data-dsh-claude-part~="header-utilities"] button[data-git-panel-toggle][aria-pressed="true"]:hover {
