@@ -13,7 +13,7 @@ import { observeMatches } from '@dsh-claude-style/engine/bus'
 import { registerSlotEntries } from '@dsh-claude-style/engine/host'
 import type { HostContext, SlotEntry } from '@dsh-claude-style/engine/host'
 import { setAttributeIfChanged } from '@dsh-claude-style/engine/dom'
-import { SESSION_PANEL_ATTR } from '../../constants'
+import { GIT_PANEL_ATTR, SESSION_PANEL_ATTR } from '../../constants'
 import { copy } from './copy'
 import type { CopyKey } from './copy'
 import { clearPanelContext, setPanelContext } from './session-panel-host'
@@ -32,6 +32,8 @@ import type manifest from './session-panel.manifest'
 const SECTION_SLOT = 'conversation.session.panel.section'
 const SECTION_ACTIONS_SLOT = 'conversation.session.panel.section.actions'
 const ENVIRONMENT_ROW_SLOT = 'conversation.session.panel.environment.row'
+/** The third-party Git panel (dsh-git-panel) in the same aside layer; the skin reserves the end gutter for it. */
+const GIT_PANEL_SELECTOR = '[data-chat-aside] [data-git-panel-aside]'
 
 /**
  * One section. The id is also the key the host stores the reader's section
@@ -81,14 +83,19 @@ export function install(ctx: HostContext, ui: FeatureUi<typeof manifest>) {
   function markShown() {
     if (panels.all().length > 0) setAttributeIfChanged(document.body, SESSION_PANEL_ATTR, '')
     else document.body.removeAttribute(SESSION_PANEL_ATTR)
+    if (gitPanels.all().length > 0) setAttributeIfChanged(document.body, GIT_PANEL_ATTR, '')
+    else document.body.removeAttribute(GIT_PANEL_ATTR)
   }
   const panels = observeMatches<HTMLElement>(SESSION_PANEL_SELECTOR, markShown)
+  const gitPanels = observeMatches<HTMLElement>(GIT_PANEL_SELECTOR, markShown)
   markShown()
   return () => {
     stopFold()
     stopClearance()
     panels.release()
+    gitPanels.release()
     document.body.removeAttribute(SESSION_PANEL_ATTR)
+    document.body.removeAttribute(GIT_PANEL_ATTR)
     clearPanelContext(ctx)
     clearPanelUi(ui)
     if (fiber !== null && fiber !== undefined && typeof fiber.dispose === 'function') fiber.dispose()

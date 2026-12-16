@@ -98,14 +98,13 @@ body[data-dsh-claude-style] .dsm-workbuddy-model-label > .dsm-workbuddy-model-la
   flex: none;
 }
 
-/* dsh-git-panel's panel in the Chat aside: the plugin marks the body while
-   its panel shows, and says separately whether the session panel stands beside
-   it. Alone, the panel takes the end edge; beside the session panel it stands
-   left of it at the same width. The theme reserves the end gutter for whichever
-   columns show. The card look is shared with the panel's section cards in the
-   session panel's stylesheet. Without the panel the marks are absent and
-   nothing changes. */
-body[data-dsh-claude-style][data-git-panel-open] [data-chat-aside] [data-git-panel-aside] {
+/* dsh-git-panel's panel in the Chat aside: the third-party plugin and the
+   host's session panel are mutually exclusive, so the Git panel stands alone
+   at the end edge while the skin marks the body from the panel's own element.
+   The end gutter holds one column; the card look is shared with the session
+   panel's section cards. Without the panel the mark is absent and nothing
+   changes. */
+body[data-dsh-claude-style] [data-chat-aside] [data-git-panel-aside] {
   position: absolute;
   top: 12px;
   right: var(--panel-edge);
@@ -117,23 +116,7 @@ body[data-dsh-claude-style][data-git-panel-open] [data-chat-aside] [data-git-pan
   overflow: hidden;
 }
 
-/* Beside the session panel: the Git panel stands left of it. */
-body[data-dsh-claude-style][data-git-panel-open][data-git-panel-beside] [data-chat-aside] [data-git-panel-aside] {
-  right: calc(var(--panel-edge) + var(--panel-min-width) + 8px);
-}
-
-/* The session panel narrows to the same width, so the Git panel's offset is
-   fixed while both columns stand in the gutter. */
-body[data-dsh-claude-style][data-git-panel-open][data-git-panel-beside] [data-chat-aside] [data-session-panel] {
-  width: var(--panel-min-width);
-}
-
-/* Alone, the end reserve holds one column; beside the session panel it holds
-   both columns and the gap between them. */
-html body[data-dsh-claude-style][data-git-panel-open] [data-conversation-content] {
+/* The transcript and composer keep the end gutter free while the Git panel shows. */
+html body[data-dsh-claude-style][data-dsh-claude-git-panel] [data-conversation-content] {
   --dsh-chat-end-reserve: calc(var(--panel-clear) + var(--panel-edge) + var(--panel-min-width));
-}
-
-html body[data-dsh-claude-style][data-git-panel-open][data-git-panel-beside] [data-conversation-content] {
-  --dsh-chat-end-reserve: calc(var(--panel-clear) + var(--panel-edge) + var(--panel-min-width) + 8px + var(--panel-min-width));
 }

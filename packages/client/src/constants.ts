@@ -211,6 +211,8 @@ export const ABSENT_NAME = 'dsh-claude-absent'
 export const HOLDS_ATTR = 'data-dsh-claude-holds'
 /** On the body while the session overview is installed (features/session-panel): the stylesheet hides the host's background-work chips. It goes with the feature's seats, so its absence is the preference off. */
 export const SESSION_PANEL_ATTR = 'data-dsh-claude-session-panel'
+/** On the body while dsh-git-panel's panel stands in the Chat aside; the stylesheet reserves the end gutter for it. */
+export const GIT_PANEL_ATTR = 'data-dsh-claude-git-panel'
 /** On the element the fold glide is pressing right now (features/chat-fold/fold-glide.ts): while it stands, the elements inside lay out at their natural height instead of being squeezed by flex (fold-motion.css). */
 export const CHAT_ROLLING_ATTR = 'data-dsh-claude-rolling'
 /** On an editable surface once the caret motion has taken it over (features/caret/). */

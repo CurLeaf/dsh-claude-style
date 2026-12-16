@@ -3,6 +3,6 @@
   "group": "improvements",
   "order": 0,
   "external": true,
-  "zh": "对话右侧的 aside 槽位改为并排的两块面板，会话面板与 Git 面板共享右侧预留宽度",
-  "en": "The Chat View aside slot carries the session panel and the Git panel side by side, sharing one reserved end gutter"
+  "zh": "对话右侧的会话面板与 Git 面板改为互斥显示，打开一个会关闭另一个",
+  "en": "The session panel and the Git panel on the right of the Chat View are mutually exclusive, so opening one closes the other"
 }
