@@ -2,6 +2,40 @@
 
 All notable changes to `dsh-claude-style` are documented here, newest first.
 
+## [0.23.6] - 2026-12-16
+
+[中文](#cn-0.23.6) | [English](#en-0.23.6)
+
+<h3 id="cn-0.23.6">新增功能</h3>
+
+- 吉祥物支持导入本地角色包，可固定角色或跟随模型，复用现有场景、默认动作轮播与选段，并提供统一基准身高和可选音效
+- 在「角色工坊」查看 Gemini 的素材来源与许可，按需下载、转换和安装角色包，在右侧栏管理角色并配置动作
+
+### 体验优化
+
+- 角色工坊的发现角色与我的角色页面铺满侧栏内容区，角色卡片在宽栏中横向排列信息与操作，导入工具和安装目标分别归入统一的操作行与页脚，保留 Gemini 的专属配色。
+- 角色包设置改用主题设置页的统一控件风格，标题说明、分段选择、按钮与卡片布局和现有设置保持一致
+
+### 问题修复
+
+- 放大或缩小页面时，右侧栏按分配的列宽显示，拖拽手柄贴合栏边，避免遮挡对话内容。
+- 模型名称不足十个字符时，模型座位按实际文字宽度收缩，较长名称仍保留十字符的识别宽度。
+
+<h3 id="en-0.23.6">New Features</h3>
+
+- Import local mascot packs, pin a character or follow the model, and reuse existing scenes with default action rotation, clips, a shared reference height and optional audio
+- Open Mascot Workshop to review Gemini's credits and license, download and install on demand, and manage characters and actions in the sidebar
+
+### Improvements
+
+- Mascot Workshop aligns Discover and Installed with the sidebar content width, places pack details and actions on one row in wide panels, and groups import tools and the installation target into a consistent action row and footer while keeping Gemini's own colours.
+- Restyle mascot pack settings with the theme's settings vocabulary so headings, segmented choices, buttons and card layout match the existing page
+
+### Bug Fixes
+
+- At page zoom levels above or below 100%, the right sidebar fits its column and the resize handle stays on its edge, keeping the conversation visible.
+- Short model names in the composer seat take their own text width, while longer names keep the ten-character recognition floor.
+
 ## [0.23.5] - 2026-12-16
 
 [中文](#cn-0.23.5) | [English](#en-0.23.5)
