@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-15",
-  "group": "improvements",
-  "order": 0,
-  "external": true,
-  "zh": "对话右侧的会话面板与 Git 面板改为互斥显示，打开一个会关闭另一个",
-  "en": "The session panel and the Git panel on the right of the Chat View are mutually exclusive, so opening one closes the other"
-}

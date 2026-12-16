@@ -2,6 +2,38 @@
 
 All notable changes to `dsh-claude-style` are documented here, newest first.
 
+## [0.23.3] - 2026-12-16
+
+[中文](#cn-0.23.3) | [English](#en-0.23.3)
+
+<h3 id="cn-0.23.3">体验优化</h3>
+
+- 优化首页水波纹 WebGL 资源复用与调色板缓存，收窄闲置合成层并在页面不可见时暂停背景动效
+- 对话右侧的会话面板与 Git 面板改为互斥显示，打开一个会关闭另一个
+- 收敛 Host 端缓存与轮询开销，数据源离线时不再随每个会话事件重试，已关闭会话复用面板结果
+- 会话面板打开时，「环境」「会话统计」与「Token 用量」保持收起，收起状态与摘要读数在宿主自带分节折叠时同样生效
+- 优化流式回答与消息发送期间的样式读取与帧读写相位，消除发送飞入幽灵副本触发的草稿重排与多余动画查询
+- 减少页面观察分发与模型选择器、文件行合并的内存滞留和重复计算，流式输出时跳过与内容无关的刷新
+
+### 问题修复
+
+- 主题字体补充西里尔字形，俄语等西里尔文案不再回退到 CJK 字体
+- 长对话流式输出时，减少历史消息和未打开面板引起的样式重算，批量读取文字颜色，并在连续慢帧时暂停逐字淡入，改善按钮响应。
+
+<h3 id="en-0.23.3">Improvements</h3>
+
+- Cache the home-ripple palette and reuse WebGL resources across resizes, narrow idle compositor layers, and pause background animations while the page is hidden
+- The session panel and the Git panel on the right of the Chat View are mutually exclusive, so opening one closes the other
+- Bound host-side caches and polling, stop retrying an offline source on every session event, and reuse the panel answer of a closed session
+- The session panel opens with Environment, Session statistics and Token usage folded, and the folded readings and remembered states now hold on hosts that fold sections themselves
+- Optimize style reads and frame read-write phases during streaming and message sends, and stop the flying send ghost from triggering draft markdown reflows and extra animation queries
+- Reduce page-observation dispatch work and memory retention in the model picker and file row merge, and skip content-unrelated passes while streaming
+
+### Bug Fixes
+
+- Theme typefaces gain Cyrillic cuts so Russian and other Cyrillic text keeps its Latin look instead of falling back to a CJK face
+- Keep long streams responsive by limiting style recalculation from history and unmounted panels, batching text colour reads and pausing fades during slow frames.
+
 ## [0.23.2] - 2026-12-14
 
 [中文](#cn-0.23.2) | [English](#en-0.23.2)
