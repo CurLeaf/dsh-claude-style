@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { check } from './shared.mjs'
 import { request as drive } from './host-harness.mjs'
-const ROUTE = '/dsh-claude-style/mascot-packs'
+const ROUTE = '/@qzsy/dsh-claude-style/mascot-packs'
 const WEBP = Buffer.from('UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA', 'base64')
 function document(value) { return JSON.stringify(value) }
 function entries(id = 'smoke-pack') {
@@ -69,8 +69,8 @@ export async function hostMascotPacks({ host, request, browser, crossSite, home 
   const executable = await upload(host, browser, { ...entries('other-pack'), 'run.js': 'throw new Error()' })
   const normalized = await upload(host, browser, { ...entries('other-pack'), 'spritesheet/IDLE.webp': WEBP, 'spritesheet/idle.webp': WEBP })
   check('path traversal, executable entries and normalized duplicates are refused', traversal.status === 400 && executable.status === 400 && normalized.status === 400, `${traversal.status}/${executable.status}/${normalized.status}`)
-  const root = path.join(home, 'dsh-claude-style', 'mascots')
-  check('failed imports leave no staging directory or outside file', fs.readdirSync(root).filter(name => name.startsWith('.incoming-')).length === 0 && !fs.existsSync(path.join(home, 'dsh-claude-style', 'escape')), fs.readdirSync(root).join(','))
+  const root = path.join(home, '@qzsy/dsh-claude-style', 'mascots')
+  check('failed imports leave no staging directory or outside file', fs.readdirSync(root).filter(name => name.startsWith('.incoming-')).length === 0 && !fs.existsSync(path.join(home, '@qzsy/dsh-claude-style', 'escape')), fs.readdirSync(root).join(','))
   const damaged = entries('damaged-pack')
   damaged['manifest.json'] = document({ schemaVersion: 1, id: 'different-id', idleAnimationId: 'rest' })
   const mismatchRoot = path.join(root, 'damaged-pack')

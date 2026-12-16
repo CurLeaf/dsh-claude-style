@@ -16,12 +16,12 @@ Discover includes a Gemini preview portrait. Only an explicit download fetches t
 
 ## 数据目录 · Storage
 
-- `$DSH_HOME/dsh-claude-style/mascots/<id>/` 保存解包后的静态数据。
-- `$DSH_HOME/dsh-claude-style/mascot-preferences.json` 保存固定角色、模型路由、基准身高、音效和场景选择。
+- `$DSH_HOME/@qzsy/dsh-claude-style/mascots/<id>/` 保存解包后的静态数据。
+- `$DSH_HOME/@qzsy/dsh-claude-style/mascot-preferences.json` 保存固定角色、模型路由、基准身高、音效和场景选择。
 - 相同 ID 的导入会被拒绝，已有目录不会被覆盖。手动升级时先备份，再替换同 ID 目录并在设置中刷新。
 - 保留角色包中的 `LICENSE` 或 `LICENSE.txt`，遵守素材署名和使用范围。插件不捆绑第三方角色素材。
 
-The plugin stores static files under `$DSH_HOME/dsh-claude-style/mascots/<id>/` and preferences in `mascot-preferences.json`. An import never overwrites an existing ID. Back up before replacing a directory manually, then use Refresh. Keep the pack license and its attribution requirements. Third-party artwork is supplied by the user.
+The plugin stores static files under `$DSH_HOME/@qzsy/dsh-claude-style/mascots/<id>/` and preferences in `mascot-preferences.json`. An import never overwrites an existing ID. Back up before replacing a directory manually, then use Refresh. Keep the pack license and its attribution requirements. Third-party artwork is supplied by the user.
 
 ## 包结构 · Pack layout
 
