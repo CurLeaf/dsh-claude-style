@@ -8,25 +8,40 @@ body[data-dsh-claude-style] .dsh-claude-panel-context-head {
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
+  min-height: calc(28px * var(--dsh-claude-interface-font-scale, 1));
   padding: 0;
   margin-bottom: 8px;
 }
 
-/* The occupancy is the section's one headline figure and takes the primary ink;
-   the weight stays the section titles' alone. */
+/* The occupancy is the section's one display figure: its number wears the
+   serif face and the primary ink at the headline's size, while the words
+   around it keep the reading line's quiet ink. */
 body[data-dsh-claude-style] .dsh-claude-panel-percent {
+  color: var(--dsw-alias-label-secondary, #5c5c5c);
+  font-size: calc(12px * var(--dsh-claude-interface-font-scale, 1));
+  white-space: nowrap;
+}
+
+body[data-dsh-claude-style] .dsh-claude-panel-percent-figure {
   color: var(--dsw-alias-label-primary, #161616);
+  font-family: var(--dsh-claude-font-serif);
+  font-size: calc(22px * var(--dsh-claude-interface-font-scale, 1));
+  font-weight: 500;
+  line-height: calc(28px * var(--dsh-claude-interface-font-scale, 1));
+  font-variant-numeric: tabular-nums;
 }
 
 body[data-dsh-claude-style] .dsh-claude-panel-figures {
   color: var(--dsw-alias-label-secondary, #5c5c5c);
+  font-size: calc(12px * var(--dsh-claude-interface-font-scale, 1));
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 body[data-dsh-claude-style] .dsh-claude-panel-bar {
   position: relative;
   display: flex;
-  height: 4px;
+  height: 6px;
   margin: 0 0 12px;
   overflow: hidden;
   border-radius: 999px;
@@ -52,9 +67,9 @@ body[data-dsh-claude-style] .dsh-claude-panel-segment {
   flex: none;
   height: 100%;
   min-width: 0;
-  /* Each part ends on a 2px cut in the host panel's own fill, so neighbouring
-     parts read as separate pieces the way Claude's bar draws them. */
-  box-shadow: inset -2px 0 var(--dsw-alias-bg-layer-1);
+  /* Each part ends on a 2px cut in the surface the bar stands on, so
+     neighbouring parts read as separate pieces the way Claude's bar draws them. */
+  box-shadow: inset -2px 0 var(--dsh-claude-panel-surface, var(--dsw-alias-bg-layer-1));
   /* The part's length is its share of the window, written as a layout width on
      every reading (features/session-panel/context-section.ts); a scaleX would
      need that share as a unitless ratio the writer does not have, and would
@@ -160,10 +175,17 @@ body[data-dsh-claude-style] .dsh-claude-panel-legend-row dd {
 
 body[data-dsh-claude-style] .dsh-claude-panel-legend-row dd.dsh-claude-panel-share {
   color: var(--dsw-alias-label-primary, #161616);
+  font-weight: 500;
 }
 
 /* The room left is no part of the occupancy: its whole row is quiet, stated
-   after the share's own ink so this rule decides. */
+   after the share's own ink so this rule decides, under the hairline that
+   closes the parts. */
+body[data-dsh-claude-style] .dsh-claude-panel-legend-row.is-free {
+  padding-top: 6px;
+  border-top: 0.5px solid var(--dsh-claude-divider, var(--dsw-alias-border-l1));
+}
+
 body[data-dsh-claude-style] .dsh-claude-panel-legend-row.is-free,
 body[data-dsh-claude-style] .dsh-claude-panel-legend-row.is-free dd.dsh-claude-panel-share {
   color: var(--dsw-alias-label-tertiary, #8a8a8a);
@@ -172,8 +194,8 @@ body[data-dsh-claude-style] .dsh-claude-panel-legend-row.is-free dd.dsh-claude-p
 body[data-dsh-claude-style] .dsh-claude-panel-dot {
   display: inline-block;
   flex: none;
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 2px;
 }
 

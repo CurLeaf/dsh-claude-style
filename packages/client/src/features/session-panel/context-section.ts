@@ -28,6 +28,21 @@ export function useOverview(sessionId: string, live = true) {
 }
 
 /**
+ * The occupancy as its words and its figure, so the number can wear the display
+ * face alone: the copy template says where the figure stands in each language.
+ */
+function usedReading(percent: string) {
+  const text = copy('contextUsedPct', { percent })
+  const figure = `${percent}%`
+  const at = text.indexOf(figure)
+  if (at === -1) throw new Error(`the context reading "${text}" carries no "${figure}" figure`)
+  return h(React.Fragment, null,
+    text.slice(0, at),
+    h('span', { className: 'dsh-claude-panel-percent-figure' }, figure),
+    text.slice(at + figure.length))
+}
+
+/**
  * The context window's occupancy, its composition, and the room left (D113).
  *
  * The overview is the provider's own reading, so it stands on the frame the
@@ -52,7 +67,7 @@ export const ContextSection = panelEntry(function ContextBody({ sessionId }) {
   const offer = compactOffer(context, overview)
   return h('div', { className: 'dsh-claude-panel-context' },
     h('div', { className: 'dsh-claude-panel-context-head' },
-      h('span', { className: 'dsh-claude-panel-percent' }, copy('contextUsedPct', { percent })),
+      h('span', { className: 'dsh-claude-panel-percent' }, usedReading(percent)),
       h('span', { className: 'dsh-claude-panel-figures' },
         `${formatCompactTokens(overview.used)} / ${formatCompactTokens(overview.window)}`)),
     contextBar(overview, rows),

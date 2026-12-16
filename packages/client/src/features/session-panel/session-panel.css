@@ -29,6 +29,7 @@ body[data-dsh-claude-style] [data-session-panel] {
   scrollbar-width: none;
   scrollbar-gutter: auto;
   border-right: 0;
+  --dsh-claude-panel-surface: var(--dsw-alias-bg-layer-1);
 }
 
 body[data-dsh-claude-style] [data-session-panel]::-webkit-scrollbar {
@@ -49,13 +50,12 @@ body[data-dsh-claude-style] [data-session-panel][data-dsh-claude-session-panel-c
   max-height: calc(var(--dsh-conversation-viewport-height, 100dvh) - 24px);
 }
 
-/* Each card wears the hairline the host draws between its sections, on every
-   side: the host's own divider still lands on a card's top edge, and there it
-   is the card's border rather than a second line. The top inset is the one the
-   host gives every section after the first, so every card opens the same way;
-   the host's 2px above those sections adds to every gap alike, so every gap
-   between two cards is the same. The Git panel (dsh-git-panel) wears the same
-   card, so the two panels read as one set even though one shows at a time. */
+/* Each card stands on the skin's card surface (settings-cards.css) with the
+   host's hairline as its outline: the host's divider lands on the card's top
+   edge rather than a second line, and its 2px above every section after the
+   first adds to every gap alike, so every gap between two cards is the same.
+   The Git panel (dsh-git-panel) wears the same card, so the two panels read as
+   one set even though one shows at a time. */
 body[data-dsh-claude-style] [data-session-panel="docked"] [data-session-panel-section] {
   flex: none;
 }
@@ -65,7 +65,8 @@ body[data-dsh-claude-style] [data-chat-aside] [data-git-panel-aside] {
   padding: 8px 6px;
   border: 0.5px solid var(--dsw-alias-border-l2);
   border-radius: var(--dsw-radius-lg);
-  background: var(--dsw-alias-bg-layer-1);
+  background: var(--dsh-claude-card);
+  --dsh-claude-panel-surface: var(--dsh-claude-card);
 }
 
 /* A section title is the panel's own UI label, not a display heading: the
@@ -251,6 +252,7 @@ body[data-dsh-claude-style] .dsh-claude-panel-stat dt {
 body[data-dsh-claude-style] .dsh-claude-panel-stat dd {
   margin: 0;
   color: var(--dsw-alias-label-primary, #161616);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   text-align: end;
   white-space: nowrap;
