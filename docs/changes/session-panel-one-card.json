@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-16",
-  "group": "improvements",
-  "order": 0,
-  "external": true,
-  "zh": "会话面板的停靠与浮层都收成一张卡片，各节作为卡内模块以宿主的细分隔线区分",
-  "en": "Render the session panel as one card in docked and overlay presentations, with its sections as modules separated by the host's hairlines"
-}

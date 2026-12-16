@@ -2,6 +2,18 @@
 
 All notable changes to `dsh-claude-style` are documented here, newest first.
 
+## [0.23.5] - 2026-12-16
+
+[中文](#cn-0.23.5) | [English](#en-0.23.5)
+
+<h3 id="cn-0.23.5">体验优化</h3>
+
+- 会话面板的停靠与浮层都收成一张卡片，各节作为卡内模块以宿主的细分隔线区分
+
+<h3 id="en-0.23.5">Improvements</h3>
+
+- Render the session panel as one card in docked and overlay presentations, with its sections as modules separated by the host's hairlines
+
 ## [0.23.4] - 2026-12-16
 
 [中文](#cn-0.23.4) | [English](#en-0.23.4)
