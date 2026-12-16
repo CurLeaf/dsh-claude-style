@@ -2,6 +2,18 @@
 
 All notable changes to `dsh-claude-style` are documented here, newest first.
 
+## [0.23.4] - 2026-12-16
+
+[中文](#cn-0.23.4) | [English](#en-0.23.4)
+
+<h3 id="cn-0.23.4">体验优化</h3>
+
+- 优化会话面板的 Claude 阅读层次，上下文占用改为衬线大号数字配小号标签，图例圆点缩小，分节卡片的底色与 Claude 卡片一致，数值加深，剩余空间前加细分隔线
+
+<h3 id="en-0.23.4">Improvements</h3>
+
+- Refine the session panel's Claude reading hierarchy with a serif occupancy figure beside a small label, lighter legend swatches, cards filled with Claude's card surface, stronger data values and a hairline before free space
+
 ## [0.23.3] - 2026-12-16
 
 [中文](#cn-0.23.3) | [English](#en-0.23.3)

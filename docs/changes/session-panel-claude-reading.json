@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-16",
-  "group": "improvements",
-  "order": 0,
-  "external": true,
-  "zh": "优化会话面板的 Claude 阅读层次，上下文占用改为衬线大号数字配小号标签，图例圆点缩小，分节卡片的底色与 Claude 卡片一致，数值加深，剩余空间前加细分隔线",
-  "en": "Refine the session panel's Claude reading hierarchy with a serif occupancy figure beside a small label, lighter legend swatches, cards filled with Claude's card surface, stronger data values and a hairline before free space"
-}
