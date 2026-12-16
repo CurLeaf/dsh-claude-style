@@ -1,5 +1,5 @@
 /**
- * The host session panel's clearance beside the composer (D113, D40).
+ * The host session panel's clearance beside the composer (D118, D40).
  * @capability session-panel
  * @features session-panel
  * @risk A panel covers the composer card, keeps a stale mark after the card moves, or keeps a detached subscription after teardown.

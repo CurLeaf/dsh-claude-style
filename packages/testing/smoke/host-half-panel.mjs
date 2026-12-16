@@ -1,7 +1,7 @@
 /**
  * The smoke's session panel sections, in Node: the route the sections read, its
  * answer folded from a session's log and projections, and the fence and id
- * checks every read of the user's own session runs (D75, D113).
+ * checks every read of the user's own session runs (D75, D118).
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'

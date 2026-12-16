@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * session-panel.mjs — the skin's sections in the host's session panel on the
- * real host (D113, D92). Registered in the lane's scenario table
+ * real host (D118, D92). Registered in the lane's scenario table
  * (packages/testing/scenarios.mjs). The page readings it judges with live in
  * session-panel-read.mjs beside it.
  *
@@ -159,7 +159,7 @@ export function sessionPanelScenario({ check }) {
      * print the same live reading the composer's line prints — the host's settled
      * projections with the streaming text added — counted to each new reading the
      * way the line counts, so a count moves between the sections' own asks and
-     * moves a little at a time rather than landing in one step (D113).
+     * moves a little at a time rather than landing in one step (D118).
      */
     async duringTurn(context) {
       const { page } = context
@@ -217,7 +217,7 @@ export function sessionPanelScenario({ check }) {
       notes.presetLabel = { shown: await presetLabelDrawn(page) }
       // The skin reaches the state the reader left as the panel mounts, through
       // the host's control or its own title row: read the resting state only
-      // once the folded mark stands (D113).
+      // once the folded mark stands (D118).
       await page.waitForSelector(`${section('claude-style-stats')}[${FOLDED}]`, HEADER_WAIT)
       notes.panel = await readPanel(page)
       // Use the host's native fold control when present; older hosts use the
@@ -398,7 +398,7 @@ export function sessionPanelScenario({ check }) {
       notes.latestRound = await readPanel(page)
       // The first frame stands context and both figures sections, with what the
       // page knows written and the rest under placeholders, while the route's
-      // fold is still on its way. Holding the ask makes that frame readable (D113).
+      // fold is still on its way. Holding the ask makes that frame readable (D118).
       const held = '**/@qzsy/dsh-claude-style/session-panel**'
       await page.route(held, async (route) => {
         await new Promise(resolve => setTimeout(resolve, 3000))

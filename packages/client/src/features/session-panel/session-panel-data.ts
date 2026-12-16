@@ -41,7 +41,7 @@ function sameOccupancy(left: ContextOccupancy | null, right: ContextOccupancy | 
 }
 
 /**
- * Follow one session's occupancy (D113).
+ * Follow one session's occupancy (D118).
  *
  * The context section states its overview on the frame it mounts: the
  * provider's occupancy is a projection frame, not the host route's fold, so the
@@ -86,7 +86,7 @@ const NO_STATE: PanelReadingState = { session: '', reading: EMPTY_READING }
 const sources = new Map<string, ReadingSource>()
 
 /**
- * Start one session's poll loop (D113).
+ * Start one session's poll loop (D118).
  *
  * One ask is in flight at a time. A newer ask supersedes the one in flight, and
  * only that newer ask may clear the controller or schedule the next poll: the
@@ -133,7 +133,7 @@ function openSource(sessionId: string): ReadingSource {
   // The host lands its figures as projection frames (D40), and a streaming turn
   // moves them every few hundred milliseconds. The source asks again on those
   // frames — past the host's kept answer — so the context and outputs move with
-  // the composer's readout instead of one poll behind it (D113).
+  // the composer's readout instead of one poll behind it (D118).
   const throttle = createWakeThrottle({
     minMs: WAKE_MIN_MS,
     now: () => Date.now(),
@@ -164,7 +164,7 @@ function openSource(sessionId: string): ReadingSource {
 }
 
 /**
- * Follow one session's folded overview (D113).
+ * Follow one session's folded overview (D118).
  *
  * The context and outputs sections, and their folded summaries, each mount on
  * their own in the host's panel; they read one source per session, opened by

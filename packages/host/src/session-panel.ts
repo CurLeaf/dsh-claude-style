@@ -1,5 +1,5 @@
 /**
- * The session panel sections' host assembly (D113).
+ * The session panel sections' host assembly (D118).
  *
  * The page cannot reach what the skin's context and outputs sections in the
  * host's session panel show: the context window's composition and the files the

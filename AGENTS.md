@@ -130,7 +130,7 @@ Generated catalog and voided numbers live in [docs/adr/README.md](docs/adr/READM
 - **Coexistence & yield**: D74 (yield whole page to peers), D88 (yield borrowed view state), D111 (fork lineage & yield to `dsh-rewind`), D114 (Sodium silent switch).
 - **Visual, tokens & compilation**: D9 (CSS evidence & tokens), D81 (page scale vs host overlays), D93 (canvas per-block motion), D97 (palette text seeds), D98 (settings copy scope), D101 (bucketed selector compilation), D108 (feature-owned stylesheet).
 - **Conversation, scroll & input**: D5 (model copy as data), D70 (clause from reasoning), D79 (model rules read id & name), D84 (answer first-line anchor), D90 (kept row heights), D91 (session-switch broadcast), D116 (dense stream follow), D107 (reveal step subject), D115 (in-place composer Markdown).
-- **Telemetry, panel & cues**: D80 (price/schedule snapshots & host billing), D89 (host sound cues), D100 (manual `/compact` offer), D103 (streaming underestimate layer), D104 (eight context categories), D113 (session panel & section fold).
+- **Telemetry, panel & cues**: D80 (price/schedule snapshots & host billing), D89 (host sound cues), D100 (manual `/compact` offer), D103 (streaming underestimate layer), D104 (eight context categories), D118 (session panel card & section fold).
 - **Workflow & testing**: D83 (work orders & temporary files), D92 (layered testing evidence & selection).
 
 ## Commands

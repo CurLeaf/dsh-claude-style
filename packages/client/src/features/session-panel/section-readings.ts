@@ -1,7 +1,7 @@
 /**
  * Trailing summary readings rendered into the host panel's
  * `conversation.session.panel.section.actions` slot while a skin section is
- * folded, whichever control folded it (D113). When the skin yields section
+ * folded, whichever control folded it (D118). When the skin yields section
  * folding back to the host, every reading renders nothing.
  */
 import * as React from 'react'

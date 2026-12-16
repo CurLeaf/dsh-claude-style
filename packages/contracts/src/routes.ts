@@ -90,7 +90,7 @@ export const WEBFONTS_PATH = `${ROUTE_PREFIX}/webfonts`
 /** `GET` reports system-cue capability and `POST` plays one using OS files (D89). */
 export const SOUND_PATH = `${ROUTE_PREFIX}/sound`
 
-/** `?id=` selects the session; the answer is the session panel sections' folded data (D113). */
+/** `?id=` selects the session; the answer is the session panel sections' folded data (D118). */
 export const SESSION_PANEL_PATH = `${ROUTE_PREFIX}/session-panel`
 
 /** `POST` with a session id compacts that session's own history through the host's compaction seam (D100). */

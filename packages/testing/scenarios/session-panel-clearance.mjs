@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * session-panel-clearance.mjs — the host session panel's room beside the
- * composer on the real host (D113, D92). The scenario writes enough outputs to
+ * composer on the real host (D118, D92). The scenario writes enough outputs to
  * fill the panel, opens it at a page scale where the composer card ends before
  * the panel starts, and reads the panel through the composer seat's height. It
  * then narrows the window until the card reaches into the panel's column and

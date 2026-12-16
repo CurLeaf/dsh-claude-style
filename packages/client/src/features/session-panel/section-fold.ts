@@ -1,5 +1,5 @@
 /**
- * Section folding for the host's session panel (D113).
+ * Section folding for the host's session panel (D118).
  *
  * A section is `<section data-session-panel-section="<id>">` with two children:
  * a title row containing a direct `<h2>` and a body wrapper containing
@@ -42,14 +42,14 @@ const NATIVE_FOLD_ATTRS = [
 export const SECTION_FOLD_STORAGE_KEY = 'dsh-claude-style.sessionPanelFolded'
 const STORAGE_KEY = SECTION_FOLD_STORAGE_KEY
 /**
- * Sections a reader has not chosen for yet: the environment card is reference
- * material rather than a reading, and both figures cards open on the summary
+ * Sections a reader has not chosen for yet: the environment section is reference
+ * material rather than a reading, and both figures sections open on the summary
  * reading their folded title shows.
  */
 const DEFAULT_FOLDED = new Set(['environment', 'claude-style-stats', 'claude-style-tokens'])
 
 let foldActive = true
-/** What each section shows now, whichever control set it (D113). */
+/** What each section shows now, whichever control set it (D118). */
 let foldedNow: Record<string, boolean> = {}
 const listeners = new Set<() => void>()
 
@@ -88,7 +88,7 @@ export function useSectionFoldActive() {
   return React.useSyncExternalStore(subscribeFoldState, () => foldActive, () => foldActive)
 }
 
-/** Whether section `id` is folded under either folding control (D113). */
+/** Whether section `id` is folded under either folding control (D118). */
 export function useSectionFolded(id: string) {
   const snapshot = () => foldActive && foldedNow[id] === true
   return React.useSyncExternalStore(subscribeFoldState, snapshot, snapshot)
@@ -126,7 +126,7 @@ function isFolded(id: string, stored: Record<string, boolean>) {
 
 /**
  * Verify that `section` still matches the host's two-child head/body contract
- * and has no native folding controls or attributes (D113).
+ * and has no native folding controls or attributes (D118).
  */
 export function probeSectionContract(section: Element): boolean {
   if (section.tagName !== 'SECTION') return false
@@ -175,7 +175,7 @@ function stripPanel(panel: Element) {
   for (const section of panel.querySelectorAll(SESSION_PANEL_SECTION_SELECTOR)) stripSection(section)
 }
 
-/** The host's own fold control in a section title, where that host generation has one (D113). */
+/** The host's own fold control in a section title, where that host generation has one (D118). */
 function hostFoldControl(section: Element): HTMLElement | null {
   const control = section.querySelector(SESSION_PANEL_SECTION_FOLD_SELECTOR)
   return control instanceof HTMLElement ? control : null
@@ -185,7 +185,7 @@ function hostExpanded(control: Element): boolean {
   return control.getAttribute('aria-expanded') !== 'false'
 }
 
-/** Keep the skin's folded mark on a section the host folds, so the readings and their styles follow either control (D113). */
+/** Keep the skin's folded mark on a section the host folds, so the readings and their styles follow either control (D118). */
 function markFolded(section: Element, folded: boolean) {
   if (folded) setAttributeIfChanged(section, SESSION_PANEL_FOLDED_ATTR, '')
   else if (section.hasAttribute(SESSION_PANEL_FOLDED_ATTR)) section.removeAttribute(SESSION_PANEL_FOLDED_ATTR)
@@ -205,7 +205,7 @@ function applySection(section: Element, folded: boolean) {
 /**
  * Attach section-fold observation and interaction to all mounted host session
  * panels, through the host's own control where it has one and through the
- * skin's title row where it has none (D113). Returns a disposer that removes
+ * skin's title row where it has none (D118). Returns a disposer that removes
  * all listeners and marks.
  */
 export function installSectionFold() {
@@ -255,7 +255,7 @@ export function installSectionFold() {
     }
   }
 
-  /** Press the host's control when what it shows differs from the state the reader left (D113). */
+  /** Press the host's control when what it shows differs from the state the reader left (D118). */
   function seedHostControl(control: HTMLElement, id: string) {
     if (hostExpanded(control) !== !isFolded(id, stored)) control.click()
   }

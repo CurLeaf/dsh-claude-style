@@ -1,6 +1,6 @@
 /**
  * session-panel-read.mjs — what the session panel's scenario reads from the page
- * (D92, D113): the host panel's sections and the skin's place among them,
+ * (D92, D118): the host panel's sections and the skin's place among them,
  * the Environment rows, the section titles with their folded summaries, the context bar, the
  * header's preset and work chips, and the captures taken of the panel. The
  * scenario beside this file sends the turns and judges what these readings
@@ -19,7 +19,7 @@ const MOTION = surfaceAttribute('skin.motion')
 if (MOTION === undefined) throw new Error('session-panel: skin.motion names no attribute')
 /** The value the mark carries while the animation choice holds still (D40). */
 const MOTION_REDUCED = 'reduced'
-/** The skin's section-fold marks, read from the same table (D113, D92). */
+/** The skin's section-fold marks, read from the same table (D118, D92). */
 const FOLDED = surfaceAttribute('session-panel.folded')
 if (FOLDED === undefined) throw new Error('session-panel: session-panel.folded names no attribute')
 const FOLD_HEAD = surfaceAttribute('session-panel.fold-head')
@@ -71,12 +71,13 @@ async function pressToggle(page) {
 const readPanel = (page) => page.evaluate(({ panel, sectionAttribute, row, skin, foldedAttribute }) => {
   const root = document.querySelector(panel)
   if (root === null) return { shown: false }
+  const frame = getComputedStyle(root)
   const shown = [...root.querySelectorAll(`[${sectionAttribute}]`)].filter((node) => node.checkVisibility())
   const byId = (id) => root.querySelector(`[${sectionAttribute}="${id}"]`)
   const rowTitles = (node) => [...(node?.querySelectorAll(row) ?? [])].map((item) => (item.textContent ?? '').replace(/\s+/g, ' ').trim())
   // What stands beside the title is what the page shows there: a folded
   // section's summary reading, which the stylesheet hides while the section
-  // stands expanded (D113). Hidden text is not a reading. The host's slot
+  // stands expanded (D118). Hidden text is not a reading. The host's slot
   // wrapper draws display:contents, which checkVisibility() answers false for
   // even while its children render, so the walk reads computed styles instead.
   const besideTitle = (node) => {
@@ -106,8 +107,8 @@ const readPanel = (page) => page.evaluate(({ panel, sectionAttribute, row, skin,
     outputs: rowTitles(byId(skin[3])),
     besideTitles: Object.fromEntries(skin.map((id) => [id, besideTitle(byId(id))])),
     folded: Object.fromEntries(skin.map((id) => [id, byId(id)?.hasAttribute(foldedAttribute) === true])),
-    // A drawn bar takes width from the box; a panel that scrolls without one takes none.
-    scrollbar: root.offsetWidth - root.clientWidth,
+    // The card's border is its frame; a drawn scroll bar would take width inside it.
+    scrollbar: root.offsetWidth - root.clientWidth - parseFloat(frame.borderLeftWidth) - parseFloat(frame.borderRightWidth),
   }
 }, { panel: SESSION_PANEL_SELECTOR, sectionAttribute: SECTION, row: ROW, skin: SKIN_SECTIONS, foldedAttribute: FOLDED })
 
@@ -141,7 +142,7 @@ const readContextBar = (page) => page.evaluate(({ attribute, reduced }) => {
 /** The header's preset label, the words the Environment section repeats. */
 const readPreset = (page) => page.evaluate((attribute) => (document.querySelector(`[${attribute}~="header-label"]`)?.textContent ?? '').trim(), PART)
 
-/** Whether the header's preset label is drawn: it steps aside while the panel carries its words (D113). */
+/** Whether the header's preset label is drawn: it steps aside while the panel carries its words (D118). */
 const presetLabelDrawn = (page) => page.evaluate((attribute) => {
   const label = document.querySelector(`[${attribute}~="header-label"]`)
   return label === null ? null : getComputedStyle(label).visibility !== 'hidden'

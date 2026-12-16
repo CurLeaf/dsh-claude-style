@@ -1,6 +1,6 @@
 /**
  * Skin-side section folding for the host's session panel and automatic rollback
- * when the host's section contract changes (D113).
+ * when the host's section contract changes (D118).
  *
  * @capability session-panel
  * @features session-panel

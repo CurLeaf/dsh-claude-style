@@ -1,5 +1,5 @@
 /**
- * Following the statistics feature's live reading from the panel sections (D113).
+ * Following the statistics feature's live reading from the panel sections (D118).
  *
  * The figures the panel's two tables print are the ones the composer's line
  * prints, so the tables subscribe to the same entry and print one set of numbers

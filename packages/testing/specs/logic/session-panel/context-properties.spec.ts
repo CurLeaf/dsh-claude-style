@@ -1,5 +1,5 @@
 /**
- * Conservation, ordering and formatting invariants for session-panel context rows (D104, D113).
+ * Conservation, ordering and formatting invariants for session-panel context rows (D104, D118).
  *
  * @capability session-panel
  * @features session-panel

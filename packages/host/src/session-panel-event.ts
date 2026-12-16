@@ -1,5 +1,5 @@
 /**
- * The session log events the panel's context and outputs folds read (D113), in
+ * The session log events the panel's context and outputs folds read (D118), in
  * the members they read, and the tool-call arguments as the log records them.
  */
 

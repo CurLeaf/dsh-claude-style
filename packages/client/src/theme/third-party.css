@@ -101,9 +101,8 @@ body[data-dsh-claude-style] .dsm-workbuddy-model-label > .dsm-workbuddy-model-la
 /* dsh-git-panel's panel in the Chat aside: the third-party plugin and the
    host's session panel are mutually exclusive, so the Git panel stands alone
    at the end edge while the skin marks the body from the panel's own element.
-   The end gutter holds one column; the card look is shared with the session
-   panel's section cards. Without the panel the mark is absent and nothing
-   changes. */
+   The end gutter holds one column; the card look matches the session panel's
+   own card. Without the panel the mark is absent and nothing changes. */
 body[data-dsh-claude-style] [data-chat-aside] [data-git-panel-aside] {
   position: absolute;
   top: 12px;

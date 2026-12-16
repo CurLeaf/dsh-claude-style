@@ -1,6 +1,6 @@
 /**
  * The session panel's two figures tables print the composer's live reading of
- * the host's projections (D113).
+ * the host's projections (D118).
  * @capability session-panel
  * @features session-panel
  * @risk The tables print a projection that has said nothing as zero, drop a cost

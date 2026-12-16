@@ -1,72 +1,50 @@
-/* The skin's sections inside the host's session panel (D113). The panel lays
+/* The skin's sections inside the host's session panel (D118). The panel lays
    out its sections, titles and rows (`data-session-panel-row` and its parts);
-   these rules cover the docked card stack, the bar-less scroll, and what the
+   these rules cover the panel card's surface, the bar-less scroll, and what the
    panel has no part for: a row's inline detail and state word, the figures
-   tables, the placeholders and the note. Blocks that are no row stand on the rows' own 6px
-   inset, so their words start where a row's icon does. Every rule is scoped by
-   the skin's own body mark so a page without the skin never sees it. */
+   tables, the placeholders and the note. Blocks that are no row stand on the
+   rows' own 6px inset, so their words start where a row's icon does. Every rule
+   is scoped by the skin's own body mark so a page without the skin never sees
+   it. */
 
-/* Docked beside the transcript, the panel is a stack of cards, one per section,
-   standing on the chat's own canvas (D113). The overlay keeps the host's single
-   card: it floats over the transcript, and gaps between cards would let the
-   text under it show through. */
-body[data-dsh-claude-style] [data-session-panel="docked"] {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-/* The panel scrolls without a bar, docked or as an overlay (D113): a bar at its
-   end edge reads as a second border beside the cards' own, and the panel is
-   short enough that the wheel finds its end. The host reserves the bar's gutter
-   and a transparent end border to hold it off the edge; both go with the bar,
-   and the overlay's end inset comes back to the 8px its start keeps. */
+/* Docked or floating, the panel is one card (D118): the host keeps its outer
+   frame, radius and scroll, and the skin gives it the card surface. The
+   sections stay inside it as modules, separated by the host's hairlines. */
 body[data-dsh-claude-style] [data-session-panel] {
+  background: var(--dsh-claude-card);
+  border: 0.5px solid var(--dsw-alias-border-l2);
   scrollbar-width: none;
   scrollbar-gutter: auto;
-  border-right: 0;
-  --dsh-claude-panel-surface: var(--dsw-alias-bg-layer-1);
+  padding-right: 8px;
+  --dsh-claude-panel-surface: var(--dsh-claude-card);
 }
 
+/* The panel scrolls without a bar (D118): the bar at its end edge would read as
+   a second border beside the card's own. The host reserves the bar's gutter and
+   a transparent end border to hold it off the edge; both go with the bar, and
+   the end inset comes back to the 8px the start keeps. */
 body[data-dsh-claude-style] [data-session-panel]::-webkit-scrollbar {
   display: none;
-}
-
-body[data-dsh-claude-style] [data-session-panel="overlay"] {
-  padding-right: 8px;
 }
 
 /* The host ends the panel above the composer seat, whose bar and fade paint
    across the whole conversation body. A panel the clearance pass found clear of
    every composer card keeps the host's top and bottom insets and takes the
-   whole body height: its own layer stands above the seat, so the cards and
-   their scrolling stay readable beside the input. The mark is withdrawn while
+   whole body height: its own layer stands above the seat, so the panel and
+   its scrolling stay readable beside the input. The mark is withdrawn while
    the panel moves and whenever a card reaches into its column. */
 body[data-dsh-claude-style] [data-session-panel][data-dsh-claude-session-panel-clear] {
   max-height: calc(var(--dsh-conversation-viewport-height, 100dvh) - 24px);
 }
 
-/* Each card stands on the skin's card surface (settings-cards.css) with the
-   host's hairline as its outline: the host's divider lands on the card's top
-   edge rather than a second line, and its 2px above every section after the
-   first adds to every gap alike, so every gap between two cards is the same.
-   The Git panel (dsh-git-panel) wears the same card, so the two panels read as
+/* The Git panel (dsh-git-panel) stands alone beside the session panel; it
+   wears the same card surface, radius and hairline so the two panels read as
    one set even though one shows at a time. */
-body[data-dsh-claude-style] [data-session-panel="docked"] [data-session-panel-section] {
-  flex: none;
-}
-
-body[data-dsh-claude-style] [data-session-panel="docked"] [data-session-panel-section],
 body[data-dsh-claude-style] [data-chat-aside] [data-git-panel-aside] {
   padding: 8px 6px;
   border: 0.5px solid var(--dsw-alias-border-l2);
   border-radius: var(--dsw-radius-lg);
   background: var(--dsh-claude-card);
-  --dsh-claude-panel-surface: var(--dsh-claude-card);
 }
 
 /* A section title is the panel's own UI label, not a display heading: the
@@ -80,10 +58,10 @@ body[data-dsh-claude-style] [data-session-panel] [data-session-panel-section] h2
 }
 
 /* Skin-side section folding while the host's two-child section contract holds
-   (D113). The chevron is painted via `h2::after` so the skin inserts no nodes
+   (D118). The chevron is painted via `h2::after` so the skin inserts no nodes
    into the host's React tree; folded sections hide their body wrapper while
    leaving `[data-slot]` populated so the host's empty-section rule never hides
-   the card. A host with its own fold control keeps that control and its own
+   the section. A host with its own fold control keeps that control and its own
    hiding; the folded mark it reports is mirrored onto the section so the
    readings' styles below follow either control. */
 body[data-dsh-claude-style] [data-session-panel] [data-session-panel-section][data-dsh-claude-section-foldable] > [data-dsh-claude-fold-head] {
@@ -185,7 +163,7 @@ body[data-dsh-claude-style] .dsh-claude-panel-quiet-mark [data-row-part="icon"] 
 }
 
 /* Yield the static local-machine row while dsh-client-ui-exec-host displays
-   the session's active execution host in the same section (D113). */
+   the session's active execution host in the same section (D118). */
 body[data-dsh-claude-style] [data-session-panel-section][data-dsh-claude-holds~="host-environment-row"] .dsh-claude-panel-computer {
   display: none;
 }
@@ -201,7 +179,7 @@ body[data-dsh-claude-style] .dsh-claude-panel-chip {
   white-space: nowrap;
 }
 
-/* A placeholder where a reading will be written (D113): the stand-in ink the
+/* A placeholder where a reading will be written (D118): the stand-in ink the
    composer's placeholders use, breathing on the skin's shared pulse, with the
    count the animation choice sets (theme/chrome.css, D40). A bar stands one
    line's words high in the middle of that line, so the row keeps the height the
@@ -260,14 +238,14 @@ body[data-dsh-claude-style] .dsh-claude-panel-stat dd {
 
 /* The host's own background-work chips beside the title step aside while the
    session panel shows: the same work is the panel's subagents and background
-   jobs sections (D113). The subagent catalog's own root is the entry and leaves
+   jobs sections (D118). The subagent catalog's own root is the entry and leaves
    with its trigger; the jobs count keeps the same treatment. */
 body[data-dsh-claude-style][data-dsh-claude-session-panel] [data-dsh-claude-part~="header-actions"] :is([data-subagent-action], button[aria-haspopup="tree"], button[aria-expanded]:not([aria-haspopup])) {
   display: none;
 }
 
 /* The preset's words stand in the panel's Environment section while the panel
-   shows (D113). The header band holds the label's `display` over the host's
+   shows (D118). The header band holds the label's `display` over the host's
    container query, so the label leaves the row by position and visibility. */
 body[data-dsh-claude-style][data-dsh-claude-session-panel] [data-dsh-claude-part~="header-actions"] [data-dsh-claude-part~="header-label"] {
   position: absolute;

@@ -36,7 +36,7 @@ export default {
   }, {
     // Independent of whether the composer restyle or statistics bar is on: these
     // unit and billing choices reach the session panel, context popover, home
-    // usage dashboard, mascot bubble and composer bar alike (D113).
+    // usage dashboard, mascot bubble and composer bar alike (D118).
     tab: 'billing',
     rank: 55,
     pref: 'statsFooterTokenFormat',

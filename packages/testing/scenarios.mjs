@@ -627,11 +627,11 @@ const SCENARIOS = {
   dsBot: dsBotScenario({ check }),
   /**
    * The skin's sections in the host's session panel (packages/testing/scenarios/session-panel.mjs,
-   * D113): their place among the host's sections, the Environment rows, the
+   * D118): their place among the host's sections, the Environment rows, the
    * outputs fold, the host toggle, and the view switch on the title's line.
    */
   sessionPanel: sessionPanelScenario({ check }),
-  /** The panel's room beside the composer at a page scale, and its host limit once the card overlaps (session-panel-clearance.mjs, D113). */
+  /** The panel's room beside the composer at a page scale, and its host limit once the card overlaps (session-panel-clearance.mjs, D118). */
   sessionPanelClearance: sessionPanelClearanceScenario({ check }),
   /** Both palettes captured to the run's out directory and swept for personal data. */
   shots: {

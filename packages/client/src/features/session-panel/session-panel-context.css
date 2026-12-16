@@ -1,4 +1,4 @@
-/* The session panel's context section (D113): the occupancy head, the bar of its
+/* The session panel's context section (D118): the occupancy head, the bar of its
    parts, the legend and the compaction offer under it (D100). The inset and type
    it reads at are session-panel.css's. Context categories share their colour
    between the bar and legend (D9). */
@@ -240,7 +240,7 @@ body[data-dsh-claude-style] .dsh-claude-panel-compact > .dsh-claude-panel-note {
   color: var(--dsw-alias-state-error-primary);
 }
 
-/* The miniature occupancy bar shown beside the Context title while the section is folded (D113). */
+/* The miniature occupancy bar shown beside the Context title while the section is folded (D118). */
 body[data-dsh-claude-style] .dsh-claude-panel-context-mini {
   display: inline-flex;
   flex: none;

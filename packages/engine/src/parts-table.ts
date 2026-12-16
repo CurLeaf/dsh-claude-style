@@ -488,7 +488,7 @@ export function holdRelations(vocabulary: PartsTableVocabulary): HoldRelation[] 
     attributes: ['role'],
   },
   // features/session-panel/session-panel.css: hide the skin's static local-machine
-  // row while dsh-client-ui-exec-host renders the session's active execution-host row (D113).
+  // row while dsh-client-ui-exec-host renders the session's active execution-host row (D118).
   {
     name: 'host-environment-row',
     holder: SESSION_PANEL_SECTION_SELECTOR,

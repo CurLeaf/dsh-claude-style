@@ -1,6 +1,6 @@
 /**
  * The panel's two figures tables read the same live reading the composer's line
- * below the input prints (D113).
+ * below the input prints (D118).
  *
  * The figures are the host's own `sessionStats` and `tokenUsage` projections,
  * which the statistics feature reads on the page. The host settles its usage one

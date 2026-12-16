@@ -1,5 +1,5 @@
 /**
- * The session overview inside the host's session panel (D113).
+ * The session overview inside the host's session panel (D118).
  *
  * The host owns the panel — where it docks, when it opens, its toggle and its
  * order — and the skin hands it four sections, their folded summary readings,
@@ -37,13 +37,13 @@ const GIT_PANEL_SELECTOR = '[data-chat-aside] [data-git-panel-aside]'
 
 /**
  * One section. The id is also the key the host stores the reader's section
- * order under, so it never changes once shipped (D113).
+ * order under, so it never changes once shipped (D118).
  */
 function section(id: string, order: number, title: CopyKey, component: unknown): SlotEntry {
   return { options: { name: SECTION_SLOT, id, order, label() { return copy(title) } }, component }
 }
 
-/** One section's trailing summary reading, shown while that section is folded (D113). */
+/** One section's trailing summary reading, shown while that section is folded (D118). */
 function reading(key: string, component: unknown): SlotEntry {
   return { options: { name: SECTION_ACTIONS_SLOT, key }, component }
 }
@@ -79,7 +79,7 @@ export function install(ctx: HostContext, ui: FeatureUi<typeof manifest>) {
   const stopClearance = installComposerClearance()
   // The panel element stands only while the panel shows: the body carries that
   // as the skin's own mark, so the header's preset label and its work chips step
-  // aside with one attribute (D113).
+  // aside with one attribute (D118).
   function markShown() {
     if (panels.all().length > 0) setAttributeIfChanged(document.body, SESSION_PANEL_ATTR, '')
     else document.body.removeAttribute(SESSION_PANEL_ATTR)

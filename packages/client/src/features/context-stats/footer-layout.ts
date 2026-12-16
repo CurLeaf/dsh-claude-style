@@ -16,7 +16,7 @@ const BELOW_STEPS: readonly DetailStep[] = [3, 2, 1, 0]
 /**
  * Seats the composer statistics line either in the toolbar flex slot when width
  * permits (`footer`) or directly on the dock line below (`inline` and narrow
- * `footer`), applying horizontal alignment to both seats (D43, D113).
+ * `footer`), applying horizontal alignment to both seats (D43, D118).
  */
 export function createFooterLayout(refit: () => void) {
   const slot = buildElement('span', 'dsh-claude-footer-slot')

@@ -13,7 +13,7 @@ import type manifest from './context-stats.manifest'
 export interface ContextStatsHandle extends FeatureHandle {
   sessionCost(): SessionCostReading | null
   onSessionCost(listener: () => void): () => void
-  /** The figures the composer's line prints, for a second face of the same session (D113). */
+  /** The figures the composer's line prints, for a second face of the same session (D118). */
   figures(): SessionFigures | null
   onFigures(listener: () => void): () => void
 }

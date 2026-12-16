@@ -185,7 +185,7 @@ function statsPositionScenario({ check }) {
       const wide = await readFit(page)
       const linePanel = await readLinePanel(page)
       // The first step only hides the cache label. Go narrow enough to fold
-      // the two token directions into a single figure (D113).
+      // the two token directions into a single figure (D118).
       await page.setViewportSize({ width: 320, height: 900 })
       const tight = await readFit(page)
       await page.setViewportSize({ width: 1280, height: 900 })

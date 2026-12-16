@@ -88,7 +88,7 @@ export default spec({ page: 'stats-inline' }, ({ test }) => {
     t.expectThat.equal([offState.mode, offState.line], [null, null], 'turning the bar off takes the figures out of the toolbar')
     t.expectThat.equal(offState.ring, center.ring, 'and keeps the ring where the footer drew it')
     t.expectThat.equal(offState.meterHidden, true, 'the host meter stays unpainted behind the ring')
-    // InputBar centers the dock alongside a card that can be narrower than the available space (D113).
+    // InputBar centers the dock alongside a card that can be narrower than the available space (D118).
     await t.page.evaluate(selector => {
       const { style } = document.querySelector(selector).parentElement
       Object.assign(style, { display: 'flex', flexDirection: 'column', alignItems: 'center' })

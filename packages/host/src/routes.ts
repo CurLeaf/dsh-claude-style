@@ -490,7 +490,7 @@ export function registerRoutes(ctx: DshContext, scope: DshScope, config?: HostCo
         const params = new URL(req.url ?? '/', 'http://local').searchParams
         // `?live=1` asks past the kept answer: the page wakes its reading on every
         // figure the host lands, and a cache hit would hand it the numbers the
-        // wake was meant to replace (D113).
+        // wake was meant to replace (D118).
         sendPayload(res, sessionPanel.get(sessionId, params.get('live') === '1').then(value => ({ value })))
       },
     })
