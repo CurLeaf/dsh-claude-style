@@ -97,6 +97,13 @@ export const SESSION_PANEL_PATH = `${ROUTE_PREFIX}/session-panel`
 /** `POST` with a session id compacts that session's own history through the host's compaction seam (D100). */
 export const SESSION_COMPACT_PATH = `${ROUTE_PREFIX}/session-compact`
 
+/** The sidebar account row's DSH update control: npm's latest stable release against the installed CLI. */
+export const DSH_UPDATE_CHECK_PATH = `${ROUTE_PREFIX}/dsh-update/check`
+/** Starts the shipped updater script in a systemd transient unit outside the dsh-web cgroup. */
+export const DSH_UPDATE_START_PATH = `${ROUTE_PREFIX}/dsh-update/start`
+/** The updater script's last status record; absent while it has not written one. */
+export const DSH_UPDATE_STATUS_PATH = `${ROUTE_PREFIX}/dsh-update/status`
+
 /** Fork-backed logical conversations, their rewind plans and confirmed commits (D111). */
 export const SESSION_REVISIONS_PATH = `${ROUTE_PREFIX}/session-revisions`
 export const SESSION_REWIND_PLAN_PATH = `${ROUTE_PREFIX}/session-rewind-plan`

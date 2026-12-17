@@ -25,7 +25,7 @@ body[data-dsh-claude-style][data-dsh-claude-footer-takeover] [data-dsh-claude-pa
 body[data-dsh-claude-style][data-dsh-claude-footer-takeover] [data-dsh-claude-part~="foot-area"] > [data-dsh-claude-part~="footer-actions"] > button {
   display: none;
 }
-body[data-dsh-claude-style][data-dsh-claude-footer-takeover] [data-dsh-claude-part~="foot-area"] [data-dsh-claude-part~="settings-trigger"] :is(button, [role="button"], a):not([data-dsh-claude-account-host-row]):not([aria-disabled]) {
+body[data-dsh-claude-style][data-dsh-claude-footer-takeover] [data-dsh-claude-part~="foot-area"] [data-dsh-claude-part~="settings-trigger"] :is(button, [role="button"], a):not([data-dsh-claude-account-host-row]):not([aria-disabled]):not(.dsh-claude-footer-seat-copy, .dsh-claude-footer-seat-copy *) {
   display: none;
 }
 /* Both containers stay mounted at zero size so the overlays they host keep
@@ -232,6 +232,48 @@ body[data-dsh-claude-style][data-dsh-claude-footer-takeover] [data-dsh-claude-pa
   flex: none;
 }
 
+/* The update seat is a quiet inline action in Claude's register, not a filled
+   sales pill: secondary text and a refresh glyph, with the skin's hover plate
+   when the reader reaches for it. The host's account row is its own button;
+   the copy stands beside it in the same anchor and on that row's bottom edge,
+   so the glyph and words centre with the account label and the row never
+   activates under the copy's press. */
+body[data-dsh-claude-style][data-dsh-claude-footer-takeover] [data-dsh-claude-part~="sidebar-root"]:not([data-dsh-claude-part~="sidebar-collapsed"]) [data-dsh-claude-part~="foot-area"] [data-dsh-claude-account-host-row] + .dsh-claude-footer-seat-copy[data-dsh-claude-footer-seat-copy="update"] {
+  bottom: 0;
+}
+body[data-dsh-claude-style][data-dsh-claude-footer-takeover] [data-dsh-claude-part~="sidebar-root"]:not([data-dsh-claude-part~="sidebar-collapsed"]) [data-dsh-claude-part~="foot-area"] .dsh-claude-footer-seat-copy[data-dsh-claude-footer-seat-copy="update"] > :is(button, a, div, span) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-sizing: border-box;
+  height: 24px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font-family: var(--dsw-font-family);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color var(--dsh-claude-timing-feedback), color var(--dsh-claude-timing-feedback);
+}
+body[data-dsh-claude-style][data-dsh-claude-footer-takeover] [data-dsh-claude-part~="sidebar-root"]:not([data-dsh-claude-part~="sidebar-collapsed"]) [data-dsh-claude-part~="foot-area"] .dsh-claude-footer-seat-copy[data-dsh-claude-footer-seat-copy="update"] > :is(button, a, div, span):hover:not(:disabled),
+body[data-dsh-claude-style][data-dsh-claude-footer-takeover] [data-dsh-claude-part~="sidebar-root"]:not([data-dsh-claude-part~="sidebar-collapsed"]) [data-dsh-claude-part~="foot-area"] .dsh-claude-footer-seat-copy[data-dsh-claude-footer-seat-copy="update"] > :is(button, a, div, span):focus-visible {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+}
+body[data-dsh-claude-style][data-dsh-claude-footer-takeover] [data-dsh-claude-part~="sidebar-root"]:not([data-dsh-claude-part~="sidebar-collapsed"]) [data-dsh-claude-part~="foot-area"] .dsh-claude-footer-seat-copy[data-dsh-claude-footer-seat-copy="update"] > * :is(svg, img) {
+  width: 13px;
+  height: 13px;
+  margin-right: 0;
+  flex: none;
+}
+
 /* Collapsed rail mode adaptations */
 body[data-dsh-claude-style] [data-dsh-claude-part~="sidebar-root"][data-dsh-claude-part~="sidebar-collapsed"] .dsh-claude-account-btn {
   width: 36px;
@@ -296,7 +338,7 @@ body[data-dsh-claude-style] [data-dsh-claude-part~="sidebar-root"][data-dsh-clau
    in the rail. Reachability is unaffected — the popover's settings item opens
    the real trigger programmatically (`realTrigger.click()`), which
    display:none does not block. */
-body[data-dsh-claude-style][data-dsh-claude-footer-takeover] [data-dsh-claude-part~="sidebar-root"][data-dsh-claude-part~="sidebar-collapsed"] [data-dsh-claude-part~="foot-area"] [data-dsh-claude-part~="settings-area"] :is(button, [data-dsh-claude-part~="settings-trigger"], [data-dsh-sidebar-settings-actions]):not([data-dsh-claude-account-host-row]):not([data-dsh-claude-holds~="account-row"]) {
+body[data-dsh-claude-style][data-dsh-claude-footer-takeover] [data-dsh-claude-part~="sidebar-root"][data-dsh-claude-part~="sidebar-collapsed"] [data-dsh-claude-part~="foot-area"] [data-dsh-claude-part~="settings-area"] :is(button, [data-dsh-claude-part~="settings-trigger"], [data-dsh-sidebar-settings-actions]):not([data-dsh-claude-account-host-row]):not([data-dsh-claude-holds~="account-row"]):not(.dsh-claude-footer-seat-copy, .dsh-claude-footer-seat-copy *) {
   display: none;
 }
 /* The rail's host account row is a 36px square with neither label nor chevron,

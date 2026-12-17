@@ -1,6 +1,7 @@
 import { writeBodyProperty } from '@dsh-claude-style/engine/body-properties'
 import { inPageBox } from '../../shared/page-zoom'
 import { resolveDisplayName } from '../../shared/identity'
+import { SEAT_COPY_ATTR } from './footer-seats'
 
 /** The host row's own label, kept while the skin's name stands in its place. */
 const HOST_ROW_NAME_ATTR = 'data-dsh-claude-account-host-name'
@@ -114,7 +115,12 @@ export function createFooterGeometry() {
 function hostRowLabelNode(row: Element): Text | null {
   const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT)
   for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-    if ((node.nodeValue || '').trim() !== '') return node as Text
+    if ((node.nodeValue || '').trim() === '') continue
+    // A seated control (the update entry) is a copy the skin appends inside
+    // the row; its words are not the host's account label.
+    const seat = node.parentElement?.closest(`[${SEAT_COPY_ATTR}]`)
+    if (seat !== null && seat !== undefined) continue
+    return node as Text
   }
   return null
 }

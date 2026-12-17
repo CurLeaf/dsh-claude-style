@@ -12,7 +12,7 @@
  * the browser half addresses the same names.
  */
 import { PACKAGE_NAME } from '@dsh-claude-style/contracts/package'
-import { MASCOT_PACK_PATH, PEAKRATE_PATH, PRICES_PATH, ROUTE_PREFIX, SESSION_COMPACT_PATH, SESSION_COST_PATH, SESSION_DELETE_PATH, SESSION_PANEL_PATH, SESSION_SEARCH_PATH, SOUND_PATH, USAGE_PATH, USERNAME_PATH, WEBFONTS_PATH } from '@dsh-claude-style/contracts/routes'
+import { DSH_UPDATE_CHECK_PATH, DSH_UPDATE_START_PATH, DSH_UPDATE_STATUS_PATH, MASCOT_PACK_PATH, PEAKRATE_PATH, PRICES_PATH, ROUTE_PREFIX, SESSION_COMPACT_PATH, SESSION_COST_PATH, SESSION_DELETE_PATH, SESSION_PANEL_PATH, SESSION_SEARCH_PATH, SOUND_PATH, USAGE_PATH, USERNAME_PATH, WEBFONTS_PATH } from '@dsh-claude-style/contracts/routes'
 import { OPTIONAL_WEBFONTS } from '@dsh-claude-style/contracts/webfonts'
 import { existsSync, readdirSync, realpathSync, rmSync, statSync } from 'node:fs'
 import { userInfo } from 'node:os'
@@ -39,6 +39,7 @@ import { createUsage, type UsageService } from './usage.js'
 import type { HostConfigSource } from './session-rewind-config.js'
 import { SessionRewind } from './session-rewind.js'
 import { sessionRewindRoutes } from './session-rewind-routes.js'
+import { createDshUpdate } from './dsh-update.js'
 import { HOME_SESSION_SCOPE_ACTIVE, HOME_SESSION_SCOPE_ALL, HOME_SESSION_SCOPE_WORKSPACE } from '@dsh-claude-style/contracts/prefs'
 
 /** The copy document, built from `packages/client/data/model-descriptions.json` by scripts/build/build.mjs. */
@@ -258,6 +259,7 @@ export function registerRoutes(ctx: DshContext, scope: DshScope, config?: HostCo
     const sessionCost = createSessionCost(ctx, prices)
     const sessionPanel = createSessionPanel(ctx)
     const sessionRewind = new SessionRewind(ctx, config)
+    const dshUpdate = createDshUpdate()
     const sessionWatch = watchSessionHandles(ctx)
     scope.effect(() => () => sessionWatch.stop())
     // The listener is what makes a total O(1) after the first read; the
@@ -525,6 +527,17 @@ export function registerRoutes(ctx: DshContext, scope: DshScope, config?: HostCo
     const mascots = mascotRoutes(ctx)
     registerGuarded('mascot packs', 'exact', MASCOT_PACK_PATH, ['GET', 'PUT', 'POST', 'PATCH', 'DELETE'], mascots.handler)
     register(appearanceOverlays.label, appearanceOverlays.route)
+    registerGuarded('dsh update check', 'exact', DSH_UPDATE_CHECK_PATH, ['GET'], async (req: DshRequest, res: DshResponse) => {
+      const force = new URL(req.url ?? '/', 'http://local').searchParams.get('fresh') === '1'
+      sendJson(res, 200, { ok: true, ...await dshUpdate.check(force) })
+    })
+    registerGuarded('dsh update start', 'exact', DSH_UPDATE_START_PATH, ['POST'], (_req: DshRequest, res: DshResponse) => {
+      const answer = dshUpdate.start()
+      sendJson(res, answer.ok ? 202 : 409, answer)
+    })
+    registerGuarded('dsh update status', 'exact', DSH_UPDATE_STATUS_PATH, ['GET'], (_req: DshRequest, res: DshResponse) => {
+      sendJson(res, 200, { ok: true, status: dshUpdate.status() })
+    })
 
     return () => {
       const services: [string, () => void][] = [

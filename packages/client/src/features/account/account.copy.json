@@ -3,5 +3,19 @@
   "accountSettingsRow": { "zh": "设置", "en": "Settings" },
   "footerPluginRow": { "zh": "插件", "en": "Plugin" },
   "collapseTitle": { "zh": "重绘账户区", "en": "Redraw the account area" },
-  "collapseDesc": { "zh": "设置入口收进账户弹层。", "en": "The settings entry moves into the account popover." }
+  "collapseDesc": { "zh": "设置入口收进账户弹层。", "en": "The settings entry moves into the account popover." },
+  "dshUpdateEntry": { "zh": "更新", "en": "Update" },
+  "dshUpdateAvailable": { "zh": "更新 DeepSeek Harness 到 {version}", "en": "Update DeepSeek Harness to {version}" },
+  "dshUpdateTitle": { "zh": "更新 DeepSeek Harness", "en": "Update DeepSeek Harness" },
+  "dshUpdateDesc": { "zh": "当前 {current}，最新稳定版本 {latest}。更新会重启 DSH 服务并中断正在运行的会话。", "en": "Current {current}, latest stable release {latest}. The update restarts the DSH service and interrupts running sessions." },
+  "dshUpdateConfirm": { "zh": "立即更新", "en": "Update now" },
+  "dshUpdateCancel": { "zh": "取消", "en": "Cancel" },
+  "dshUpdateBusy": { "zh": "更新中…", "en": "Updating…" },
+  "dshUpdateFailed": { "zh": "更新失败", "en": "Update failed" },
+  "dshUpdateCheck": { "zh": "检查更新", "en": "Check for updates" },
+  "dshUpdateChecking": { "zh": "检查中…", "en": "Checking…" },
+  "dshUpdateLatestTitle": { "zh": "已是最新版本", "en": "Up to date" },
+  "dshUpdateLatestDesc": { "zh": "当前已是最新稳定版本 {version}。", "en": "You are on the latest stable release, {version}." },
+  "dshUpdateClose": { "zh": "关闭", "en": "Close" },
+  "dshUpdateRetry": { "zh": "重试", "en": "Retry" }
 }

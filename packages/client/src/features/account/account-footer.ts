@@ -10,6 +10,7 @@ import { createAccountSurface } from './surface'
 import type { AccountSurfaceMode } from './surface'
 import { createAccountDrawer } from './account-drawer'
 import { createFooterSeats } from './footer-seats'
+import { registerDshUpdateEntry } from './update-entry'
 import { createFooterGeometry, restoreHostRowName, syncHostRowName } from './footer-geometry'
 import { POPOVER_CLOSE_DELAY, POPOVER_OPEN_DELAY, closeOtherPopovers, createHoverIntent, createPointerWatch, pressKeepsPopoverOpen, registerPopover, unregisterPopover } from '../../shared/popover'
 import type { HostContext } from '@dsh-claude-style/engine/host'
@@ -140,6 +141,7 @@ export function install(ctx: HostContext, ui: FeatureUi<typeof manifest>) {
   // The entries the skin keeps in the sidebar (footer-seats.ts): the update
   // control among them, which the reader reaches without opening the popover.
   const seats = createFooterSeats()
+  const dshUpdateEntry = registerDshUpdateEntry(ctx)
   // The account area takes part in the shared popover rule (shared/popover.ts):
   // ONE entry for both surfaces, since a given host has only one of them.
   registerPopover('account', closeAccountSurfaces)
@@ -514,6 +516,7 @@ export function install(ctx: HostContext, ui: FeatureUi<typeof manifest>) {
     }
   }
   return () => {
+    dshUpdateEntry?.dispose()
     profile.stop()
     unregisterPopover('account')
     mirror.stop()

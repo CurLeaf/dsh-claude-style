@@ -5,9 +5,11 @@ import { ACCOUNT_HOST_ROW_ATTR, FOOTER_SEAT_ATTR } from '../../constants'
  * the update control among them. The takeover hides a footer entry and rebuilds
  * it as a row of the account popover; an entry with a seat stays where the
  * plugin put it in the reader's eyes instead — the plugin's own node stays in
- * its slot and this module stands a copy of it inside the account row, so the
- * plugin keeps its own markup, icon, label, progress and click behaviour, and
- * the skin only gives it a place in the row.
+ * its slot and this module stands a copy of it at the end of the account row,
+ * so the plugin keeps its own markup, icon, label, progress and click
+ * behaviour, and the skin only gives it a place in the row. The host's row is
+ * a button; its copy stands beside it in the same positioned anchor, never
+ * inside it, so a press reaches the copy and not the row's own activation.
  *
  * The copy is rebuilt when the plugin's markup changes and forwards every
  * press to the live entry: the plugin's handlers are bound to its own node, so
@@ -65,6 +67,12 @@ export function createFooterSeats() {
     return copy
   }
 
+  /** Mount the copy after the host's row button, or in the skin's own row. */
+  function placeCopy(row: HTMLElement, node: HTMLElement) {
+    if (row.tagName === 'BUTTON' && row.parentElement !== null) row.insertAdjacentElement('afterend', node)
+    else row.appendChild(node)
+  }
+
   /**
    * Bring the copies in line with the entries behind them: stand a copy for a
    * new seat, refresh one whose plugin markup changed, and drop the copies of
@@ -86,11 +94,15 @@ export function createFooterSeats() {
       const live = copies.get(seat)
       if (live === undefined) {
         const node = buildCopy(seat)
-        row.appendChild(node)
+        placeCopy(row, node)
         copies.set(seat, { node, entry, html: '' })
       }
       const copy = copies.get(seat)
       if (copy === undefined) continue
+      const placed = row.tagName === 'BUTTON'
+        ? copy.node.previousElementSibling === row
+        : copy.node.parentElement === row
+      if (!placed) placeCopy(row, copy.node)
       copy.entry = entry
       if (copy.html === html) continue
       copy.html = html
