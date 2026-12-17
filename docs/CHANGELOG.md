@@ -2,6 +2,18 @@
 
 All notable changes to `dsh-claude-style` are documented here, newest first.
 
+## [0.23.8] - 2026-12-17
+
+[中文](#cn-0.23.8) | [English](#en-0.23.8)
+
+<h3 id="cn-0.23.8">问题修复</h3>
+
+- 修复打字输入时右上角工具闪烁，顶栏显隐只随指针与菜单状态变化。
+
+<h3 id="en-0.23.8">Bug Fixes</h3>
+
+- Stop the top-right controls from flickering while typing; the toolbar now changes visibility only with pointer and menu state.
+
 ## [0.23.7] - 2026-12-17
 
 [中文](#cn-0.23.7) | [English](#en-0.23.7)
