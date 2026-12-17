@@ -6,6 +6,7 @@
  * The runner (packages/testing/e2e.mjs) and every scenario module send and wait
  * the same way, so both import them from here.
  */
+import { dismissOverlays } from './dsh-web.mjs'
 
 /** The host's own marks this module waits on; each is a D3 entry in packages/contracts/src/dom.ts. */
 const HOST = {
@@ -16,8 +17,29 @@ const HOST = {
   turnTail: '[data-chat-flow-kind="turn-tail"]',
 }
 
-/** Type a prompt into the composer and send it, the way a reader does. */
+/** Whether the host's first-run notice (or another onboarding modal) holds the application root inert. */
+function onboardingBlocking(page) {
+  return page.evaluate(() => document.getElementById('root')?.inert === true)
+}
+
+/** Type a prompt into the composer and send it, retrying once if an onboarding modal swallows it. */
 async function sendPrompt(page, text) {
+  for (let attempt = 0; ; attempt += 1) {
+    // A first-run notice can mount after the runner's own overlay pass; it holds
+    // the application root inert, so the composer cannot take the text. Answer
+    // it before typing, and once more if it appears during the attempt.
+    if (await onboardingBlocking(page)) await dismissOverlays(page)
+    try {
+      await sendOnce(page, text)
+      return
+    } catch (error) {
+      if (attempt > 0 || !await onboardingBlocking(page)) throw error
+    }
+  }
+}
+
+/** One attempt at typing the prompt and waiting for its user row. */
+async function sendOnce(page, text) {
   await page.waitForSelector(HOST.composer, { timeout: 60000 })
   const openMenu = page.locator('[role="menu"]:visible, [role="dialog"]:visible').first()
   if (await openMenu.count() > 0) {
