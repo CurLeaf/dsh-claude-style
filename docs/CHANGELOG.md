@@ -2,6 +2,32 @@
 
 All notable changes to `dsh-claude-style` are documented here, newest first.
 
+## [0.23.9] - 2026-12-17
+
+[中文](#cn-0.23.9) | [English](#en-0.23.9)
+
+<h3 id="cn-0.23.9">体验优化</h3>
+
+- 升级开发依赖并完成 DeepSeek Harness 0.3.0-rc.3 的兼容性验证，现有宿主选择器、会话面板、权限审批与消息操作保持可用
+
+### 问题修复
+
+- 修复麦克风与右侧插件控件同时显示时，输入区的模型选择、推理档位和上下文控件逐帧左移、右侧控件收窄后不能复位以及麦克风被挤出卡片的问题
+- 修复从剪贴板粘贴的单文本节点多段草稿末尾连续按 Shift+Enter 时输入区滚动跳回顶部、光标仍停在末尾的问题，原位渲染切换前后恢复滚动容器的位置，跟随草稿末尾的读者保持在底部，主动上滚的读者保留原位置。
+- 修复已归档会话在应用内重新打开后无法删除的问题，删除时会释放该归档空闲会话的 AgentHandle，并保留非归档或仍在运行会话的拒绝保护
+- 修复真实宿主测试在切换工作区后把下一次场景的写入留在旧工作区，导致会话面板输出区为空的端到端失败
+
+<h3 id="en-0.23.9">Improvements</h3>
+
+- Upgrade development dependencies and verify compatibility with DeepSeek Harness 0.3.0-rc.3 across the existing host selectors, session panel, approval cards and message actions
+
+### Bug Fixes
+
+- Keep the model picker, effort selector and context meter from drifting left when the microphone and right-side plugin controls are visible, and restore their positions after the control shrinks.
+- Fix the composer scrolling back to the top after Shift+Enter at the end of a pasted multi-paragraph draft whose text shares one text node by restoring the scroll position around in-place rendering changes, keeping a reader following the draft at its end and leaving an upward-scrolled reader where they are.
+- Fix deleting an archived session after reopening it in the app by releasing the archived idle session's AgentHandle while keeping the refusal for unarchived or running sessions
+- Fix the real-host lane writing a later scenario files into the previous scenario workspace, which left the session panel outputs empty
+
 ## [0.23.8] - 2026-12-17
 
 [中文](#cn-0.23.8) | [English](#en-0.23.8)
