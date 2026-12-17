@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-17",
-  "group": "fixes",
-  "order": 0,
-  "external": true,
-  "zh": "指针从被移除的顶栏控件上离开时不再误隐藏工具栏，顶栏与抬进系统标题栏的控件都按实际命中的区域判定",
-  "en": "Stop the toolbar from hiding when the pointer leaves a removed header control by judging the actual hit region, including controls lifted into the window caption"
-}

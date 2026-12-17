@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-17",
-  "group": "new",
-  "order": 0,
-  "external": true,
-  "zh": "侧栏账号行常驻 DSH 更新入口，自动检查最新稳定版本、每 6 小时复查一次并支持手动检查，确认后更新并重启服务。",
-  "en": "Add a persistent DSH update control to the sidebar account row that checks the latest stable release every six hours, lets the reader check manually, and updates and restarts the service after confirmation."
-}

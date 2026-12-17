@@ -2,6 +2,28 @@
 
 All notable changes to `dsh-claude-style` are documented here, newest first.
 
+## [0.23.10] - 2026-12-17
+
+[中文](#cn-0.23.10) | [English](#en-0.23.10)
+
+<h3 id="cn-0.23.10">新增功能</h3>
+
+- 侧栏账号行常驻 DSH 更新入口，自动检查最新稳定版本、每 6 小时复查一次并支持手动检查，确认后更新并重启服务。
+
+### 问题修复
+
+- 指针从被移除的顶栏控件上离开时不再误隐藏工具栏，顶栏与抬进系统标题栏的控件都按实际命中的区域判定
+- 修复打字时指针仍停在对话输入框上却让顶栏工具整组淡出再淡入的问题
+
+<h3 id="en-0.23.10">New Features</h3>
+
+- Add a persistent DSH update control to the sidebar account row that checks the latest stable release every six hours, lets the reader check manually, and updates and restarts the service after confirmation.
+
+### Bug Fixes
+
+- Stop the toolbar from hiding when the pointer leaves a removed header control by judging the actual hit region, including controls lifted into the window caption
+- Stop the top-right tools from fading out and back while typing with the pointer still over the conversation composer
+
 ## [0.23.9] - 2026-12-17
 
 [中文](#cn-0.23.9) | [English](#en-0.23.9)
