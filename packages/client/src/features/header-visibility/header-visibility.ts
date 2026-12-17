@@ -78,6 +78,7 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
       header, content, sessionPanel, menu, title, utilityPaint,
       rightbar: rightbarElement,
       rightbarHandle: rightbarHandleElement,
+      headerBox: box(header),
       contentBox: box(content),
       sessionPanelBox: box(sessionPanel),
       rightbarBox: box(rightbarElement),
@@ -110,8 +111,23 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
    */
   function overKeptArea(x: number, y: number) {
     if (reading === null) return false
-    for (const box of [reading.contentBox, reading.sessionPanelBox, reading.rightbarBox, reading.rightbarHandleBox]) {
+    for (const box of [reading.headerBox, reading.contentBox, reading.sessionPanelBox, reading.rightbarBox, reading.rightbarHandleBox]) {
       if (box !== null && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) return true
+    }
+    return false
+  }
+
+  /**
+   * Whether the pointer still lies over a kept region after the batch that
+   * produced its event. Used on crossings and lost pointers, where the kept
+   * node may be one the host lifted out of its own box (the Windows caption's
+   * fixed controls); the cached boxes cannot see that one.
+   */
+  function keptAtPoint(x: number, y: number) {
+    if (reading === null) return false
+    const regions = [reading.header, reading.content, reading.sessionPanel, reading.rightbar, reading.rightbarHandle]
+    for (const element of document.elementsFromPoint(x, y)) {
+      if (regions.some(region => region?.contains(element) === true)) return true
     }
     return false
   }
@@ -191,12 +207,13 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
       write(true)
       return
     }
-    write(keepsToolbar(event.target) || overKeptArea(event.clientX, event.clientY))
+    write(keepsToolbar(event.target)
+      || (event.type === 'pointerover' ? keptAtPoint(event.clientX, event.clientY) : overKeptArea(event.clientX, event.clientY)))
   }
 
   function onPointerOut(event: PointerEvent) {
     if (event.relatedTarget !== null || event.pointerType === 'touch') return
-    if (overKeptArea(event.clientX, event.clientY)) return
+    if (keptAtPoint(event.clientX, event.clientY)) return
     write(false)
   }
 

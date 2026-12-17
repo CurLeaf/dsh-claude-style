@@ -274,6 +274,7 @@ export default spec({ page: 'desktop' }, ({ test }) => {
     const header = page.locator(`[${MARK}]`)
     const chat = page.getByRole('region', { name: 'Conversation' })
     const tab = header.getByRole('button', { name: 'View tab' })
+    const action = header.getByRole('button', { name: 'Header action' })
     await header.waitFor()
     const chatBox = await chat.boundingBox()
     const point = { x: chatBox.x + chatBox.width / 4, y: chatBox.y + chatBox.height / 2 }
@@ -285,6 +286,13 @@ export default spec({ page: 'desktop' }, ({ test }) => {
       }))
     }, point)
     t.expectThat.equal(await header.getAttribute(MARK), 'shown', 'a pointer lost from a removed hover target leaves the controls up')
+    const actionBox = await action.boundingBox()
+    await action.evaluate((element, at) => {
+      element.dispatchEvent(new PointerEvent('pointerout', {
+        bubbles: true, pointerType: 'mouse', clientX: at.x, clientY: at.y, relatedTarget: null,
+      }))
+    }, { x: actionBox.x + actionBox.width / 2, y: actionBox.y + actionBox.height / 2 })
+    t.expectThat.equal(await header.getAttribute(MARK), 'shown', 'a pointer lost from a header tool leaves the controls up')
     await page.evaluate((at) => {
       const layer = document.createElement('div')
       layer.id = 'header-visibility-layer'
