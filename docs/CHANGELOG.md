@@ -2,6 +2,18 @@
 
 All notable changes to `dsh-claude-style` are documented here, newest first.
 
+## [0.23.7] - 2026-12-17
+
+[中文](#cn-0.23.7) | [English](#en-0.23.7)
+
+<h3 id="cn-0.23.7">移除</h3>
+
+- 会话面板移除会话统计与 Token 用量两节，保留上下文、产出与环境分节
+
+<h3 id="en-0.23.7">Removals</h3>
+
+- Remove the session stats and token usage sections from the session panel, keeping context, outputs and environment
+
 ## [0.23.6] - 2026-12-16
 
 [中文](#cn-0.23.6) | [English](#en-0.23.6)
