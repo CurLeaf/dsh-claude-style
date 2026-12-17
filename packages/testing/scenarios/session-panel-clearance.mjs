@@ -15,8 +15,8 @@ import { section, showPanel } from './session-panel-read.mjs'
 const CLEAR = surfaceAttribute('session-panel.composer-clear')
 if (CLEAR === undefined) throw new Error('session-panel-clearance: session-panel.composer-clear names no attribute')
 
-/** Twelve files, so the Outputs section folds past the host's five rows and fills the panel. */
-const FILES = Array.from({ length: 12 }, (_, index) => `clearance-${String(index + 1).padStart(2, '0')}.md`)
+/** Twenty files, so the Outputs section folds past the host's five rows and fills the panel past its limit. */
+const FILES = Array.from({ length: 20 }, (_, index) => `clearance-${String(index + 1).padStart(2, '0')}.md`)
 
 /** The panel, the widest composer card and what the page hits inside the composer seat's height. */
 const read = (page) => page.evaluate(({ panelSelector, cardSelector, seatSelector, clearAttribute }) => {
@@ -75,9 +75,9 @@ export function sessionPanelClearanceScenario({ check }) {
       const collapse = page.getByRole('button', { name: /收起侧边栏|Collapse sidebar/ }).first()
       if (await collapse.count() > 0) await collapse.click()
       await showPanel(page)
-      await page.waitForFunction((selector) => /clearance-12\.md/.test(document.querySelector(selector)?.textContent ?? ''), section('claude-style-outputs'), { timeout: 30000 })
+      await page.waitForFunction(({ selector, name }) => (document.querySelector(selector)?.textContent ?? '').includes(name), { selector: section('claude-style-outputs'), name: FILES.at(-1) }, { timeout: 30000 })
       await page.locator(`${section('claude-style-outputs')} [data-session-panel-row="fold"] button`).click()
-      await page.waitForFunction((selector) => /clearance-01\.md/.test(document.querySelector(selector)?.textContent ?? ''), section('claude-style-outputs'), { timeout: 10000 })
+      await page.waitForFunction(({ selector, name }) => (document.querySelector(selector)?.textContent ?? '').includes(name), { selector: section('claude-style-outputs'), name: FILES[0] }, { timeout: 10000 })
       context.notes.outputTitles = await page.evaluate((selector) => [...document.querySelectorAll(`${selector} .dsh-claude-panel-title`)].map((node) => (node.textContent ?? '').trim()), section('claude-style-outputs'))
       await page.waitForFunction((attribute) => document.querySelector('[data-session-panel]')?.hasAttribute(attribute), CLEAR, { timeout: 10000 })
       context.notes.clear = await read(page)
