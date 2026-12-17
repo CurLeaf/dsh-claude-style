@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-17",
+  "group": "fixes",
+  "order": 0,
+  "external": true,
+  "zh": "修复打字输入时右上角工具闪烁，顶栏显隐只随指针与菜单状态变化。",
+  "en": "Stop the top-right controls from flickering while typing; the toolbar now changes visibility only with pointer and menu state."
+}

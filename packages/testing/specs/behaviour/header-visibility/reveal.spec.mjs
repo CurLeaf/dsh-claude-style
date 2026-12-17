@@ -1,7 +1,7 @@
 /**
  * @capability header-visibility
  * @features header-band, header-visibility, view-tabs
- * @risk The session menu leaves the title, the toolbar hides over the conversation or host right panel or across the lifted caption's 8px control gaps and lower margin, stays stuck visible after leaving through the Windows caption drag strip or top edge, fails to hide over the sidebar, or hides the native view tabs while right alignment is disabled.
+ * @risk The session menu leaves the title, the toolbar hides over the conversation or host right panel or across the lifted caption's 8px control gaps and lower margin, stays stuck visible after leaving through the Windows caption drag strip or top edge, fails to hide over the sidebar, hides the native view tabs while right alignment is disabled, or fades while a layer covers the conversation or a hovered node is removed under the pointer.
  */
 import { HEADER_PARTS } from '@dsh-claude-style/engine/parts-table'
 import { host, spec, surface } from '../../fixtures/behaviour.mjs'
@@ -265,5 +265,46 @@ export default spec({ page: 'desktop' }, ({ test }) => {
     await t.prefs({ viewTabs: false })
     await toolbarTabs.waitFor({ state: 'detached' })
     t.expectThat.equal(await visibility(), [true, true, true, true, false, false], 'the native tabs stay visible while the right-hand tools hide')
+  })
+
+  test('a layer over the conversation or a removed hover target leaves the controls up', async (t) => {
+    const { page } = t
+    await t.prefs({ motion: 'reduced' })
+    await mount(t)
+    const header = page.locator(`[${MARK}]`)
+    const chat = page.getByRole('region', { name: 'Conversation' })
+    const tab = header.getByRole('button', { name: 'View tab' })
+    await header.waitFor()
+    const chatBox = await chat.boundingBox()
+    const point = { x: chatBox.x + chatBox.width / 4, y: chatBox.y + chatBox.height / 2 }
+    await page.mouse.move(point.x, point.y)
+    await header.and(page.locator(`[${MARK}="shown"]`)).waitFor()
+    await chat.evaluate((element, at) => {
+      element.dispatchEvent(new PointerEvent('pointerout', {
+        bubbles: true, pointerType: 'mouse', clientX: at.x, clientY: at.y, relatedTarget: null,
+      }))
+    }, point)
+    t.expectThat.equal(await header.getAttribute(MARK), 'shown', 'a pointer lost from a removed hover target leaves the controls up')
+    await page.evaluate((at) => {
+      const layer = document.createElement('div')
+      layer.id = 'header-visibility-layer'
+      layer.style.cssText = `position:fixed;left:${at.x - 8}px;top:${at.y - 8}px;width:16px;height:16px;z-index:50`
+      document.body.append(layer)
+    }, point)
+    await page.mouse.move(point.x + 2, point.y + 2)
+    t.expectThat.equal(await header.getAttribute(MARK), 'shown', 'a layer over the conversation leaves the controls up')
+    await page.evaluate(() => {
+      const style = document.createElement('style')
+      style.id = 'header-visibility-pass'
+      style.textContent = '.header-visibility-probe {}'
+      document.body.append(style)
+    })
+    await t.settle()
+    t.expectThat.equal(await header.getAttribute(MARK), 'shown', 'a page-wide pass under the pointer leaves the controls up')
+    t.expectThat.equal(await tab.evaluate(element => element.checkVisibility({ opacityProperty: true })), true, 'the tab stays painted under the layer')
+    await page.evaluate(() => {
+      document.getElementById('header-visibility-layer')?.remove()
+      document.getElementById('header-visibility-pass')?.remove()
+    })
   })
 })

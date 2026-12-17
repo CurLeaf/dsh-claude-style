@@ -43,6 +43,22 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
   let stopMenuWatch: (() => void) | null = null
   let menuOpen = false
   let markedUtilities: Element[] = []
+  /**
+   * What the visibility writes are decided from: the kept regions, the header,
+   * the preference and the menu state. A pass that changes none of them leaves
+   * the toolbar alone: re-reading :hover there would let a DOM change under a
+   * stationary pointer blink the toolbar while the pointer never left it.
+   */
+  interface VisibilityReading {
+    header: HTMLElement | null
+    hiddenOutside: boolean
+    menuOpen: boolean
+    content: HTMLElement | null
+    sessionPanel: HTMLElement | null
+    rightbar: HTMLElement | null
+    rightbarHandle: HTMLElement | null
+  }
+  let applied: VisibilityReading | null = null
 
   function readRegions() {
     const frame = findMainConversationFrame()
@@ -55,10 +71,17 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
     const menu = conversationHeaderMore(utilities)
     const title = menu === null ? null : conversationHeaderTitle(header)
     const utilityPaint = utilityPaintTargets(utilities, menu)
+    const box = (element: Element | null | undefined) => element?.getBoundingClientRect() ?? null
+    const rightbarElement = rightbar()
+    const rightbarHandleElement = rightbarHandle()
     return {
       header, content, sessionPanel, menu, title, utilityPaint,
-      rightbar: rightbar(),
-      rightbarHandle: rightbarHandle(),
+      rightbar: rightbarElement,
+      rightbarHandle: rightbarHandleElement,
+      contentBox: box(content),
+      sessionPanelBox: box(sessionPanel),
+      rightbarBox: box(rightbarElement),
+      rightbarHandleBox: box(rightbarHandleElement),
     }
   }
 
@@ -77,6 +100,22 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
       || reading.rightbar?.contains(target) === true || reading.rightbarHandle?.contains(target) === true
   }
 
+  /**
+   * Whether the point still lies over a region that keeps the toolbar up.
+   * A hovered node removed under a stationary pointer has no relatedTarget,
+   * and a portaled layer over the conversation is outside every kept node;
+   * both would fade the toolbar while the pointer never left the column. The
+   * boxes are read with the regions in the pass's read phase, so a pointer
+   * move costs no layout here.
+   */
+  function overKeptArea(x: number, y: number) {
+    if (reading === null) return false
+    for (const box of [reading.contentBox, reading.sessionPanelBox, reading.rightbarBox, reading.rightbarHandleBox]) {
+      if (box !== null && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) return true
+    }
+    return false
+  }
+
   /** Refresh the cached open state of header menus so pointer moves avoid DOM queries (D43). */
   function refreshMenuOpen(header: HTMLElement | null) {
     menuOpen = header?.querySelector(`${MENU_TRIGGER_SELECTOR}[aria-expanded="true"]`) != null
@@ -91,6 +130,27 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
   function write(inside: boolean) {
     const shown = !readPrefs().hideToolbarOutsideConversation || inside || menuOpen
     stamp.mark(reading?.header ?? null, shown ? 'shown' : 'hidden')
+  }
+
+  /** Apply the pointer's current place, only when something that decides it changed. */
+  function apply(header: HTMLElement | null) {
+    refreshMenuOpen(header)
+    const next: VisibilityReading = {
+      header,
+      hiddenOutside: readPrefs().hideToolbarOutsideConversation,
+      menuOpen,
+      content: reading?.content ?? null,
+      sessionPanel: reading?.sessionPanel ?? null,
+      rightbar: reading?.rightbar ?? null,
+      rightbarHandle: reading?.rightbarHandle ?? null,
+    }
+    const previous = applied
+    applied = next
+    if (previous !== null && previous.header === next.header && previous.hiddenOutside === next.hiddenOutside
+      && previous.menuOpen === next.menuOpen && previous.content === next.content
+      && previous.sessionPanel === next.sessionPanel && previous.rightbar === next.rightbar
+      && previous.rightbarHandle === next.rightbarHandle) return
+    write(hovered())
   }
 
   function markUtilities(next: Element[]) {
@@ -117,13 +177,12 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
           () => {
             const wasOpen = menuOpen
             refreshMenuOpen(watchedHeader)
-            if (menuOpen !== wasOpen) write(hovered())
+            if (menuOpen !== wasOpen) apply(watchedHeader)
             schedule()
           },
         )
     }
-    refreshMenuOpen(header)
-    write(hovered())
+    apply(header)
   }
 
   function onPointer(event: PointerEvent) {
@@ -132,11 +191,12 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
       write(true)
       return
     }
-    write(keepsToolbar(event.target))
+    write(keepsToolbar(event.target) || overKeptArea(event.clientX, event.clientY))
   }
 
   function onPointerOut(event: PointerEvent) {
     if (event.relatedTarget !== null || event.pointerType === 'touch') return
+    if (overKeptArea(event.clientX, event.clientY)) return
     write(false)
   }
 
@@ -159,6 +219,7 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
     menuStamp.release()
     titleStamp.release()
     stamp.release()
+    applied = null
     delete ui.headerVisibility
   }
 }
