@@ -219,6 +219,7 @@ export function install(_ctx: HostContext, ui: FeatureUi<typeof manifest>) {
 
   function onWindowLeave(event: PointerEvent) {
     if (event.pointerType === 'touch' || event.target !== document.documentElement) return
+    if (keptAtPoint(event.clientX, event.clientY)) return
     write(false)
   }
 

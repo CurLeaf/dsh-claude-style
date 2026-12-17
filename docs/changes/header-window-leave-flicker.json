@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-17",
+  "group": "fixes",
+  "order": 1,
+  "external": true,
+  "zh": "修复打字时指针仍停在对话输入框上却让顶栏工具整组淡出再淡入的问题",
+  "en": "Stop the top-right tools from fading out and back while typing with the pointer still over the conversation composer"
+}

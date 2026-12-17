@@ -293,6 +293,16 @@ export default spec({ page: 'desktop' }, ({ test }) => {
       }))
     }, { x: actionBox.x + actionBox.width / 2, y: actionBox.y + actionBox.height / 2 })
     t.expectThat.equal(await header.getAttribute(MARK), 'shown', 'a pointer lost from a header tool leaves the controls up')
+    await chat.evaluate((element) => {
+      const box = element.getBoundingClientRect()
+      document.documentElement.dispatchEvent(new PointerEvent('pointerleave', {
+        pointerType: 'mouse',
+        clientX: box.left + box.width / 4,
+        clientY: box.top + box.height / 2,
+        relatedTarget: null,
+      }))
+    })
+    t.expectThat.equal(await header.getAttribute(MARK), 'shown', 'a pointer leave reported over the conversation leaves the controls up')
     await page.evaluate((at) => {
       const layer = document.createElement('div')
       layer.id = 'header-visibility-layer'
