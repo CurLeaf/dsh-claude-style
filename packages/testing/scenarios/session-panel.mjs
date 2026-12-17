@@ -7,12 +7,12 @@
  *
  * The scenario sends one turn that writes seven files, reads where the skin's
  * sections stand among the host's, the Environment rows it adds, the section
- * folds and their summaries, the figures, folds the outputs list with the host's own
- * control, then closes the panel through the host's toggle and opens it again.
- * A second turn replaces the outputs. Around the panel it walks the header the
- * panel shares the conversation with: the view tabs, the toolbar's visibility
- * and the work chips. It exercises the native controls with pointer and
- * keyboard input and switches the view styling off and back on through Settings.
+ * folds and their summaries, folds the outputs list with the host's own control,
+ * then closes the panel through the host's toggle and opens it again. A second
+ * turn replaces the outputs. Around the panel it walks the header the panel
+ * shares the conversation with: the view tabs, the toolbar's visibility and the
+ * work chips. It exercises the native controls with pointer and keyboard input
+ * and switches the view styling off and back on through Settings.
  */
 import { SESSION_PANEL_PATH } from '@dsh-claude-style/contracts/routes'
 import {
@@ -154,60 +154,6 @@ export function sessionPanelScenario({ check }) {
       })
     },
 
-    /**
-     * The scripted answer streams while the panel shows. The two figures tables
-     * print the same live reading the composer's line prints — the host's settled
-     * projections with the streaming text added — counted to each new reading the
-     * way the line counts, so a count moves between the sections' own asks and
-     * moves a little at a time rather than landing in one step (D118).
-     */
-    async duringTurn(context) {
-      const { page } = context
-      const notes = context.notes
-      await showPanel(page)
-      await page.waitForSelector(section('claude-style-tokens'), { timeout: 20000 })
-      // The rows carry the skin's own words, so the labels come from its copy.
-      const labels = { out: words('statsOutput'), cost: words('statsCost') }
-      const read = () => page.evaluate(({ labels, tokens }) => {
-        const table = document.querySelector(tokens)
-        if (table === null) return null
-        const rows = [...table.querySelectorAll('.dsh-claude-panel-stat')]
-        const pick = (names, figure) => {
-          const textOf = (node) => (node.textContent ?? '').replace(/\s+/g, ' ').trim()
-          const row = rows.find(node => names.some(name => {
-            const text = textOf(node)
-            return text.startsWith(name) && figure.test(text.slice(name.length))
-          }))
-          return row ? textOf(row) : null
-        }
-        return { out: pick(labels.out, /^[\d,]/), cost: pick(labels.cost, /^\s*\D*[\d¥$€]/) }
-      }, { labels, tokens: section('claude-style-tokens') })
-      const samples = []
-      // A frame-paced count moves many times inside the poll period, so the
-      // readings are taken close enough together to tell the two apart.
-      for (let i = 0; i < 90; i++) {
-        const reading = await read()
-        if (reading === null) break
-        samples.push({ ...reading, at: Date.now(), asks: notes.panelAsks.length })
-        await page.waitForTimeout(50)
-      }
-      // A change no ask stands behind is the live reading moving the table; one
-      // that follows an ask is the route answering.
-      const movedAlone = samples.some((sample, index) => index > 0 &&
-        sample.asks === samples[index - 1].asks &&
-        (sample.out !== samples[index - 1].out || sample.cost !== samples[index - 1].cost))
-      // The count travels: two changes inside a few frames. A table that writes
-      // each reading as it lands has one change per settlement instead.
-      let closest = Number.POSITIVE_INFINITY
-      let lastChange = null
-      for (const sample of samples) {
-        const moved = sample.out !== lastChange?.out || sample.cost !== lastChange?.cost
-        if (lastChange !== null && moved) closest = Math.min(closest, sample.at - lastChange.at)
-        if (moved) lastChange = sample
-      }
-      notes.liveFigures = { movedAlone, closest, samples: samples.slice(0, 12) }
-    },
-
     async afterTurn(context) {
       const { page } = context
       const notes = context.notes
@@ -218,7 +164,7 @@ export function sessionPanelScenario({ check }) {
       // The skin reaches the state the reader left as the panel mounts, through
       // the host's control or its own title row: read the resting state only
       // once the folded mark stands (D118).
-      await page.waitForSelector(`${section('claude-style-stats')}[${FOLDED}]`, HEADER_WAIT)
+      await page.waitForSelector(`${section('environment')}[${FOLDED}]`, HEADER_WAIT)
       notes.panel = await readPanel(page)
       // Use the host's native fold control when present; older hosts use the
       // skin's title-row enhancement. Read the resting state with the pointer
@@ -341,7 +287,7 @@ export function sessionPanelScenario({ check }) {
         await page.waitForTimeout(150)
         notes.themes.push(await page.evaluate(({ panel, value }) => {
           const box = document.querySelector(panel).getBoundingClientRect()
-          const stat = document.querySelector('.dsh-claude-panel-stat dd')
+          const stat = document.querySelector('.dsh-claude-panel-percent-figure')
           return { theme: value, inside: box.left >= 0 && box.right <= innerWidth, figure: stat === null ? null : getComputedStyle(stat).color }
         }, { panel: SESSION_PANEL_SELECTOR, value: theme }))
         if (context.out !== undefined) await capturePanel(page, `${context.out}/session-panel-${theme}.png`)
@@ -375,10 +321,6 @@ export function sessionPanelScenario({ check }) {
           await page.locator(`[${PART}~="conversation-header"]`).screenshot({ path: `${context.out}/view-tabs-header-${theme}.png` })
         }
       }
-      // The figures read in the host's own words.
-      notes.wording = await page.evaluate(() => ({
-        rows: [...document.querySelectorAll('.dsh-claude-panel-stat')].map((row) => row.textContent.replace(/\s+/g, ' ').trim()),
-      }))
       // An output opens through the host's preview controller without a browser tab.
       const pagesBefore = page.context().pages().length
       const outputs = page.locator(section('claude-style-outputs'))
@@ -396,32 +338,6 @@ export function sessionPanelScenario({ check }) {
       await showPanel(page)
       await page.waitForFunction((selector) => /panel-latest\.md/.test(document.querySelector(selector)?.textContent ?? ''), section('claude-style-outputs'), { timeout: 30000 })
       notes.latestRound = await readPanel(page)
-      // The first frame stands context and both figures sections, with what the
-      // page knows written and the rest under placeholders, while the route's
-      // fold is still on its way. Holding the ask makes that frame readable (D118).
-      const held = '**/@qzsy/dsh-claude-style/session-panel**'
-      await page.route(held, async (route) => {
-        await new Promise(resolve => setTimeout(resolve, 3000))
-        await route.continue()
-      })
-      await page.reload()
-      // The host restores the open file preview into the right-hand seat after
-      // the reload, and the panel docks only until that restoration lands.
-      // Waiting for the preview keeps the toggle press off the moving layout;
-      // the panel then shows as an overlay the capture can read.
-      await page.waitForSelector('[data-sidebar-right-open]', { timeout: 20000 })
-      await showPanel(page)
-      await page.waitForSelector(section('claude-style-context'), { timeout: 20000 })
-      notes.firstFrame = await page.evaluate(({ panel, sectionAttribute }) => {
-        const root = document.querySelector(panel)
-        const shown = [...(root?.querySelectorAll(`[${sectionAttribute}]`) ?? [])].filter((node) => node.checkVisibility())
-        return {
-          order: shown.map((node) => node.getAttribute(sectionAttribute)),
-          placeholders: root?.querySelectorAll('.dsh-claude-panel-skeleton').length ?? 0,
-        }
-      }, { panel: SESSION_PANEL_SELECTOR, sectionAttribute: 'data-session-panel-section' })
-      if (context.out !== undefined) await capturePanel(page, `${context.out}/session-panel-first-frame.png`)
-      await page.unroute(held)
     },
 
     async assert({ notes }) {
@@ -441,10 +357,8 @@ export function sessionPanelScenario({ check }) {
         check('the header\'s preset label steps aside while the panel shows and returns when it closes',
           notes.presetLabel?.shown === false && notes.closed?.preset === true,
           JSON.stringify({ shown: notes.presetLabel ?? null, closed: notes.closed ?? null })),
-        check('each folded section shows its summary reading beside the title',
-          SKIN_SECTIONS.every((id) => ((panel.besideTitles?.[id] ?? '') !== '') === (panel.folded?.[id] === true)) &&
-            SKIN_SECTIONS.some((id) => panel.folded?.[id] === true) &&
-            SKIN_SECTIONS.some((id) => panel.folded?.[id] !== true),
+        check('the skin\'s sections stand open with no summary reading beside their titles',
+          SKIN_SECTIONS.every((id) => panel.folded?.[id] !== true && (panel.besideTitles?.[id] ?? '') === ''),
           JSON.stringify({ native: notes.sectionFold?.native ?? false, besideTitles: panel.besideTitles ?? null, folded: panel.folded ?? null })),
         check('a press on the title folds the context section and a second press gives the body back',
           notes.sectionFold?.folded?.folded?.['claude-style-context'] === true &&
@@ -459,16 +373,6 @@ export function sessionPanelScenario({ check }) {
             (notes.contextBar?.reduced?.parts ?? []).length > 0 &&
             JSON.stringify(notes.contextBar?.reduced?.parts) === JSON.stringify(notes.contextBar?.standing?.parts),
           JSON.stringify(notes.contextBar ?? null)),
-        check('the session stats and the token usage carry their figures in the default token units',
-          (panel.stats ?? []).length >= 8 && anyOf(words('statsModelTime'), (panel.stats ?? []).join('|')) &&
-            (panel.stats ?? []).some((row) => /\d(?:\.\d+)?[KMBT]/.test(row)),
-          JSON.stringify((panel.stats ?? []).slice(0, 12))),
-        check('the figures move with the answer while it streams, not only when the route answers',
-          notes.liveFigures?.movedAlone === true,
-          JSON.stringify(notes.liveFigures ?? null)),
-        check('the figures count to each reading instead of landing on it',
-          (notes.liveFigures?.closest ?? Number.POSITIVE_INFINITY) <= 150,
-          JSON.stringify({ closest: notes.liveFigures?.closest ?? null })),
         check('Outputs lists the turn\'s files and folds past five rows with the host\'s own control',
           notes.fold?.rows === 5 && notes.fold?.fold !== null && notes.fold?.expanded === FIRST_FILES.length && notes.fold?.collapsed === 5,
           JSON.stringify(notes.fold ?? null)),
@@ -479,17 +383,13 @@ export function sessionPanelScenario({ check }) {
           (notes.latestRound?.outputs ?? []).some((row) => /panel-latest\.md/.test(row)) &&
             !(notes.latestRound?.outputs ?? []).some((row) => /panel four\.md/.test(row)),
           JSON.stringify(notes.latestRound?.outputs ?? null)),
-        check('the first frame stands context and both figures sections under placeholders',
-          ['claude-style-context', 'claude-style-stats', 'claude-style-tokens'].every((id) => (notes.firstFrame?.order ?? []).includes(id)) &&
-            (notes.firstFrame?.placeholders ?? 0) > 0,
-          JSON.stringify(notes.firstFrame ?? null)),
         check('the host\'s toggle closes the panel and the sections stop asking the host',
           notes.closed?.shown === false && notes.closedAsks === 0 && notes.reopened === true,
           JSON.stringify({ closed: notes.closed ?? null, asks: notes.closedAsks, reopened: notes.reopened })),
         check('the host header chips step aside while the panel shows',
           notes.headerActions?.exists === false || (notes.headerActions.expanded === 0 && notes.headerActions.tree === 0 && notes.headerActions.catalog === 0),
           JSON.stringify(notes.headerActions ?? null)),
-        check('the panel stays inside the viewport and its figures change ink with the theme',
+        check('the panel stays inside the viewport and the context figure changes ink with the theme',
           notes.themes?.length === 2 && notes.themes.every(theme => theme.inside) && notes.themes[0].figure !== notes.themes[1].figure,
           JSON.stringify(notes.themes?.map(({ theme, inside, figure }) => ({ theme, inside, figure })))),
         check('the view switch stands in the title row between the title and the right-hand tools',
@@ -523,10 +423,6 @@ export function sessionPanelScenario({ check }) {
         check('hover brightens the tab label without filling its background in either theme',
           notes.themes?.every(({ hover: { resting, hovered } }) => hovered.ink !== resting.ink && hovered.background === resting.background),
           JSON.stringify(notes.themes?.map(({ theme, hover }) => ({ theme, hover })))),
-        check('the figures read in the host\'s own words',
-          (notes.wording?.rows ?? []).some(row => anyOf(words('statsUncachedInput'), row)) &&
-            (notes.wording?.rows ?? []).some(row => anyOf(words('statsModelTime'), row)),
-          JSON.stringify((notes.wording?.rows ?? []).slice(0, 12))),
         check('an output opens its file in the host preview without another browser tab',
           /panel four\.md/.test(notes.filePreview ?? '') && notes.extraPages === 0,
           JSON.stringify({ preview: notes.filePreview, extraPages: notes.extraPages })),

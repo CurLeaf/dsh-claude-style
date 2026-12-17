@@ -32,7 +32,7 @@ const TOGGLE = '[data-session-panel-toggle]'
 const DETAILS = '[data-session-panel-details]'
 
 /** The skin's section ids, in the order it registers them (session-panel.ts). */
-const SKIN_SECTIONS = ['claude-style-context', 'claude-style-stats', 'claude-style-tokens', 'claude-style-outputs']
+const SKIN_SECTIONS = ['claude-style-context', 'claude-style-outputs']
 /** One skin section's selector. */
 const section = (id) => `${SESSION_PANEL_SELECTOR} [${SECTION}="${id}"]`
 
@@ -103,8 +103,7 @@ const readPanel = (page) => page.evaluate(({ panel, sectionAttribute, row, skin,
     projectIndex: [...(byId('environment')?.querySelectorAll(row) ?? [])].findIndex((item) => item.hasAttribute('data-session-panel-project')),
     context: [...(byId(skin[0])?.querySelectorAll('.dsh-claude-panel-context-head span') ?? [])].map((node) => node.textContent),
     legend: [...(byId(skin[0])?.querySelectorAll('.dsh-claude-panel-legend-row') ?? [])].map((node) => node.textContent),
-    stats: [...root.querySelectorAll('.dsh-claude-panel-stat')].map((node) => (node.textContent ?? '').replace(/\s+/g, ' ').trim()),
-    outputs: rowTitles(byId(skin[3])),
+    outputs: rowTitles(byId('claude-style-outputs')),
     besideTitles: Object.fromEntries(skin.map((id) => [id, besideTitle(byId(id))])),
     folded: Object.fromEntries(skin.map((id) => [id, byId(id)?.hasAttribute(foldedAttribute) === true])),
     // The card's border is its frame; a drawn scroll bar would take width inside it.
@@ -167,7 +166,7 @@ const readOutputFold = (page) => page.evaluate(({ outputs, row }) => {
   const rows = [...node.querySelectorAll(row)].filter((item) => item.checkVisibility())
   const fold = rows.find((item) => item.getAttribute('data-session-panel-row') === 'fold')
   return { rows: rows.filter((item) => item !== fold).length, fold: fold === undefined ? null : (fold.textContent ?? '').trim() }
-}, { outputs: section(SKIN_SECTIONS[3]), row: ROW })
+}, { outputs: section('claude-style-outputs'), row: ROW })
 
 /** The hover card's details while the pointer rests on a row. */
 const readDetailsCard = (page) => page.evaluate((selector) => document.querySelector(selector)?.textContent ?? null, DETAILS)

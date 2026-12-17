@@ -4,8 +4,8 @@
     "en": "Session panel details"
   },
   "sessionPanelDesc": {
-    "zh": "在会话面板展示上下文、会话统计、Token 用量与产出分节，并补充本机与预设信息。",
-    "en": "Add context, session stats, token usage and outputs sections to the session panel, along with computer and preset rows."
+    "zh": "在会话面板展示上下文与产出分节，并补充本机与预设信息。",
+    "en": "Add context and outputs sections to the session panel, along with computer and preset rows."
   },
   "thisComputer": {
     "zh": "本机",
@@ -142,65 +142,5 @@
   "sectionItems": {
     "zh": "{count} 项",
     "en": "{count} items"
-  },
-  "sectionTurns": {
-    "zh": "{count} 回合",
-    "en": "{count} turns"
-  },
-  "sessionStats": {
-    "zh": "会话统计",
-    "en": "Session stats"
-  },
-  "tokenUsage": {
-    "zh": "Token 用量",
-    "en": "Token usage"
-  },
-  "statsModelTime": {
-    "zh": "模型用时",
-    "en": "Model time"
-  },
-  "statsToolTime": {
-    "zh": "工具调用用时",
-    "en": "Tool time"
-  },
-  "statsFirstToken": {
-    "zh": "首 token 平均",
-    "en": "First token avg"
-  },
-  "statsOutputSpeed": {
-    "zh": "输出速度",
-    "en": "Output speed"
-  },
-  "statsCost": {
-    "zh": "费用",
-    "en": "Cost"
-  },
-  "statsCacheHit": {
-    "zh": "缓存命中",
-    "en": "Cache hit"
-  },
-  "statsUncachedInput": {
-    "zh": "未缓存输入",
-    "en": "Uncached input"
-  },
-  "statsCacheRead": {
-    "zh": "缓存读取",
-    "en": "Cache read"
-  },
-  "statsCacheWrite": {
-    "zh": "缓存写入",
-    "en": "Cache write"
-  },
-  "statsOutput": {
-    "zh": "输出",
-    "en": "Output"
-  },
-  "statsTurns": {
-    "zh": "回合",
-    "en": "Turns"
-  },
-  "statsSteps": {
-    "zh": "步骤",
-    "en": "Steps"
   }
 }

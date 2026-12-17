@@ -1,8 +1,8 @@
 /* The skin's sections inside the host's session panel (D118). The panel lays
    out its sections, titles and rows (`data-session-panel-row` and its parts);
    these rules cover the panel card's surface, the bar-less scroll, and what the
-   panel has no part for: a row's inline detail and state word, the figures
-   tables, the placeholders and the note. Blocks that are no row stand on the
+   panel has no part for: a row's inline detail and state word, the placeholders
+   and the note. Blocks that are no row stand on the
    rows' own 6px inset, so their words start where a row's icon does. Every rule
    is scoped by the skin's own body mark so a page without the skin never sees
    it. */
@@ -125,10 +125,9 @@ body[data-dsh-claude-style] [data-session-panel] [data-session-panel-section][da
 }
 
 /* The panel's reading type for what is no row: the empty-section note, the
-   context head and legend, the compaction offer and the figures. */
+   context head and legend, and the compaction offer. */
 body[data-dsh-claude-style] .dsh-claude-panel-note,
-body[data-dsh-claude-style] .dsh-claude-panel-context,
-body[data-dsh-claude-style] .dsh-claude-panel-stats {
+body[data-dsh-claude-style] .dsh-claude-panel-context {
   box-sizing: border-box;
   margin: 0;
   padding: 0 6px;
@@ -197,43 +196,6 @@ body[data-dsh-claude-style] .dsh-claude-panel-skeleton {
   max-width: 100%;
   height: 12px;
   border-radius: 4px;
-}
-
-/* A figure's or a legend reading's placeholder stands at the column's end, where the number will. */
-body[data-dsh-claude-style] dd > .dsh-claude-panel-skeleton {
-  margin-left: auto;
-}
-
-/* Full-width figure rows keep a long duration or token count beside its label,
-   on the legend's own rhythm. */
-body[data-dsh-claude-style] .dsh-claude-panel-stats {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-body[data-dsh-claude-style] .dsh-claude-panel-stat {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 12px;
-  min-width: 0;
-  color: var(--dsw-alias-label-secondary, #5c5c5c);
-}
-
-body[data-dsh-claude-style] .dsh-claude-panel-stat dt {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-body[data-dsh-claude-style] .dsh-claude-panel-stat dd {
-  margin: 0;
-  color: var(--dsw-alias-label-primary, #161616);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  text-align: end;
-  white-space: nowrap;
 }
 
 /* The host's own background-work chips beside the title step aside while the

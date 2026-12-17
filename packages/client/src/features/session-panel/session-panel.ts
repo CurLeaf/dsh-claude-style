@@ -2,11 +2,11 @@
  * The session overview inside the host's session panel (D118).
  *
  * The host owns the panel — where it docks, when it opens, its toggle and its
- * order — and the skin hands it four sections, their folded summary readings,
- * two Environment rows, and the remembered section-fold states. Data comes from the
- * host half's route (packages/host/src/session-panel.ts) and the statistics
- * feature's live reading; this module holds the slot registrations and the page
- * mark the header follows while the panel shows.
+ * order — and the skin hands it two sections, their folded summary readings,
+ * two Environment rows, and the remembered section-fold states. Data comes from
+ * the host half's route (packages/host/src/session-panel.ts); this module holds
+ * the slot registrations and the page mark the header follows while the panel
+ * shows.
  */
 import { SESSION_PANEL_SELECTOR } from '@dsh-claude-style/contracts/dom'
 import { observeMatches } from '@dsh-claude-style/engine/bus'
@@ -17,16 +17,12 @@ import { GIT_PANEL_ATTR, SESSION_PANEL_ATTR } from '../../constants'
 import { copy } from './copy'
 import type { CopyKey } from './copy'
 import { clearPanelContext, setPanelContext } from './session-panel-host'
-import { clearPanelUi, setPanelUi } from './session-panel-live'
 import { ContextSection } from './context-section'
-import { StatsSection, TokensSection } from './figures-sections'
 import { OutputsSection } from './outputs-section'
 import { ComputerRow, PresetRow } from './environment-rows'
-import { ContextReading, OutputsReading, StatsReading, TokensReading } from './section-readings'
+import { ContextReading, OutputsReading } from './section-readings'
 import { installSectionFold } from './section-fold'
 import { installComposerClearance } from './composer-clearance'
-import type { FeatureUi } from '../../core/feature'
-import type manifest from './session-panel.manifest'
 
 /** The panel's section list, trailing section readings and Environment section's rows. */
 const SECTION_SLOT = 'conversation.session.panel.section'
@@ -57,23 +53,15 @@ function reading(key: string, component: unknown): SlotEntry {
  */
 const ENTRIES: readonly SlotEntry[] = [
   section('claude-style-context', 10, 'context', ContextSection),
-  section('claude-style-stats', 20, 'sessionStats', StatsSection),
-  section('claude-style-tokens', 30, 'tokenUsage', TokensSection),
   section('claude-style-outputs', 40, 'outputs', OutputsSection),
   reading('claude-style-context', ContextReading),
-  reading('claude-style-stats', StatsReading),
-  reading('claude-style-tokens', TokensReading),
   reading('claude-style-outputs', OutputsReading),
   { options: { name: ENVIRONMENT_ROW_SLOT, id: 'claude-style-computer', order: -10 }, component: ComputerRow },
   { options: { name: ENVIRONMENT_ROW_SLOT, id: 'claude-style-preset', order: 50 }, component: PresetRow },
 ]
 
-export function install(ctx: HostContext, ui: FeatureUi<typeof manifest>) {
+export function install(ctx: HostContext) {
   setPanelContext(ctx)
-  // The figures' live reading belongs to the statistics feature, installed under
-  // its own switch: the registry is held for this generation, and a handle that
-  // arrives or leaves hands the tables back to the route's folded numbers.
-  setPanelUi(ui)
   const fiber = registerSlotEntries(ctx, ENTRIES, 'dsh-claude-style: session panel sections')
   const stopFold = installSectionFold()
   const stopClearance = installComposerClearance()
@@ -97,7 +85,6 @@ export function install(ctx: HostContext, ui: FeatureUi<typeof manifest>) {
     document.body.removeAttribute(SESSION_PANEL_ATTR)
     document.body.removeAttribute(GIT_PANEL_ATTR)
     clearPanelContext(ctx)
-    clearPanelUi(ui)
     if (fiber !== null && fiber !== undefined && typeof fiber.dispose === 'function') fiber.dispose()
   }
 }

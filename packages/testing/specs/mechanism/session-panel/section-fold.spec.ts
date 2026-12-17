@@ -113,28 +113,25 @@ test('applies default fold state, toggles on click and keyboard, and persists ch
   const aside = mountPanel([
     ['environment', '环境'],
     ['claude-style-context', '上下文'],
-    ['claude-style-stats', '会话统计'],
-    ['claude-style-tokens', 'Token 用量'],
+    ['usage-board', 'Magpie 用量（全机）'],
   ])
   dispose = installSectionFold()
 
   const env = sectionById(aside, 'environment')
   const context = sectionById(aside, 'claude-style-context')
-  const stats = sectionById(aside, 'claude-style-stats')
-  const tokens = sectionById(aside, 'claude-style-tokens')
+  const usage = sectionById(aside, 'usage-board')
 
   expect(isSectionFoldActive()).toBe(true)
   expect(env.hasAttribute(FOLDABLE_ATTR)).toBe(true)
   expect(env.hasAttribute(FOLDED_ATTR)).toBe(true)
   expect(context.hasAttribute(FOLDED_ATTR)).toBe(false)
-  expect(stats.hasAttribute(FOLDED_ATTR)).toBe(true)
-  expect(tokens.hasAttribute(FOLDED_ATTR)).toBe(true)
+  expect(usage.hasAttribute(FOLDED_ATTR)).toBe(false)
   expect(env.firstElementChild?.getAttribute('aria-expanded')).toBe('false')
-  expect(stats.firstElementChild?.getAttribute('aria-expanded')).toBe('false')
+  expect(usage.firstElementChild?.getAttribute('aria-expanded')).toBe('true')
 
-  stats.firstElementChild!.querySelector('h2')!.dispatchEvent(new MouseEvent('click', { bubbles: true, button: 0 }))
-  expect(stats.hasAttribute(FOLDED_ATTR)).toBe(false)
-  expect(stats.firstElementChild?.getAttribute('aria-expanded')).toBe('true')
+  usage.firstElementChild!.querySelector('h2')!.dispatchEvent(new MouseEvent('click', { bubbles: true, button: 0 }))
+  expect(usage.hasAttribute(FOLDED_ATTR)).toBe(true)
+  expect(usage.firstElementChild?.getAttribute('aria-expanded')).toBe('false')
 
   env.firstElementChild!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
   expect(env.hasAttribute(FOLDED_ATTR)).toBe(false)
@@ -142,7 +139,7 @@ test('applies default fold state, toggles on click and keyboard, and persists ch
 
   dispose()
   dispose = installSectionFold()
-  expect(stats.hasAttribute(FOLDED_ATTR)).toBe(false)
+  expect(usage.hasAttribute(FOLDED_ATTR)).toBe(true)
   expect(env.hasAttribute(FOLDED_ATTR)).toBe(false)
 
   env.firstElementChild!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
@@ -153,9 +150,8 @@ test('restores the remembered state through the host\'s own fold control and kee
   const { sections } = mountHostPanel([
     ['environment', '环境'],
     ['claude-style-context', '上下文'],
-    ['claude-style-stats', '会话统计'],
   ])
-  const [env, context, stats] = sections
+  const [env, context] = sections
   dispose = installSectionFold()
   await flush()
 
@@ -163,7 +159,6 @@ test('restores the remembered state through the host\'s own fold control and kee
   // The skin presses the host's control to reach the state the reader left.
   expect(env!.toggle.getAttribute('aria-expanded')).toBe('false')
   expect(env!.body.hidden).toBe(true)
-  expect(stats!.toggle.getAttribute('aria-expanded')).toBe('false')
   expect(context!.toggle.getAttribute('aria-expanded')).toBe('true')
   expect(env!.section.hasAttribute(FOLDED_ATTR)).toBe(true)
   expect(context!.section.hasAttribute(FOLDED_ATTR)).toBe(false)
@@ -184,29 +179,29 @@ test('restores the remembered state through the host\'s own fold control and kee
   await flush()
   expect(env!.toggle.getAttribute('aria-expanded')).toBe('true')
 
-  // A section the reader leaves open stays open across a new generation too.
-  stats!.toggle.click()
+  // A section the reader closes stays closed across a new generation too.
+  context!.toggle.click()
   await flush()
-  expect(stats!.toggle.getAttribute('aria-expanded')).toBe('true')
+  expect(context!.toggle.getAttribute('aria-expanded')).toBe('false')
 
   dispose()
   dispose = installSectionFold()
   await flush()
-  expect(stats!.toggle.getAttribute('aria-expanded')).toBe('true')
+  expect(context!.toggle.getAttribute('aria-expanded')).toBe('false')
   expect(env!.section.hasAttribute(FOLDED_ATTR)).toBe(false)
 })
 
 test('rolls back cleanly when the host introduces native folding or alters section structure', async () => {
   const aside = mountPanel([
     ['environment', '环境'],
-    ['claude-style-stats', '会话统计'],
+    ['claude-style-context', '上下文'],
   ])
   dispose = installSectionFold()
 
   const env = sectionById(aside, 'environment')
-  const stats = sectionById(aside, 'claude-style-stats')
+  const context = sectionById(aside, 'claude-style-context')
   expect(isSectionFoldActive()).toBe(true)
-  expect(stats.hasAttribute(FOLDED_ATTR)).toBe(true)
+  expect(context.hasAttribute(FOLDED_ATTR)).toBe(false)
 
   // Host adds a native fold button inside a section header outside section.actions.
   const nativeToggle = document.createElement('button')
@@ -217,13 +212,13 @@ test('rolls back cleanly when the host introduces native folding or alters secti
   await flush()
   expect(isSectionFoldActive()).toBe(false)
   expect(env.hasAttribute(FOLDABLE_ATTR)).toBe(false)
-  expect(stats.hasAttribute(FOLDABLE_ATTR)).toBe(false)
-  expect(stats.hasAttribute(FOLDED_ATTR)).toBe(false)
-  expect(stats.firstElementChild?.hasAttribute(FOLD_HEAD_ATTR)).toBe(false)
-  expect(stats.firstElementChild?.hasAttribute('aria-expanded')).toBe(false)
+  expect(context.hasAttribute(FOLDABLE_ATTR)).toBe(false)
+  expect(context.hasAttribute(FOLDED_ATTR)).toBe(false)
+  expect(context.firstElementChild?.hasAttribute(FOLD_HEAD_ATTR)).toBe(false)
+  expect(context.firstElementChild?.hasAttribute('aria-expanded')).toBe(false)
 
-  stats.firstElementChild!.dispatchEvent(new MouseEvent('click', { bubbles: true, button: 0 }))
-  expect(stats.hasAttribute(FOLDED_ATTR)).toBe(false)
+  context.firstElementChild!.dispatchEvent(new MouseEvent('click', { bubbles: true, button: 0 }))
+  expect(context.hasAttribute(FOLDED_ATTR)).toBe(false)
 })
 
 test('probeSectionContract rejects details elements, native fold attributes, and structural drift', () => {

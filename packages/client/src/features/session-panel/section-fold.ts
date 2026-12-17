@@ -43,10 +43,9 @@ export const SECTION_FOLD_STORAGE_KEY = 'dsh-claude-style.sessionPanelFolded'
 const STORAGE_KEY = SECTION_FOLD_STORAGE_KEY
 /**
  * Sections a reader has not chosen for yet: the environment section is reference
- * material rather than a reading, and both figures sections open on the summary
- * reading their folded title shows.
+ * material rather than a reading.
  */
-const DEFAULT_FOLDED = new Set(['environment', 'claude-style-stats', 'claude-style-tokens'])
+const DEFAULT_FOLDED = new Set(['environment'])
 
 let foldActive = true
 /** What each section shows now, whichever control set it (D118). */

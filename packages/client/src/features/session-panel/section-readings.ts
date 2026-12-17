@@ -8,7 +8,6 @@ import * as React from 'react'
 import { QUIET_ATTR } from '../../constants'
 import { copy } from './copy'
 import { sharePercent, useOverview } from './context-section'
-import { speedText, useFigures, useTokenText } from './figures-sections'
 import { usePanelReading } from './session-panel-data'
 import { Skeleton, panelEntry } from './panel-rows'
 import { useSectionFoldActive, useSectionFolded } from './section-fold'
@@ -32,28 +31,6 @@ export const ContextReading = panelEntry(function ContextReadingBody({ sessionId
     h('span', null, `${sharePercent(overview.used, overview.window)}%`),
     h('span', { className: 'dsh-claude-panel-context-mini', 'aria-hidden': true },
       h('span', { style: { width: share } })))
-})
-
-export const StatsReading = panelEntry(function StatsReadingBody({ sessionId }) {
-  const active = useSectionFoldActive()
-  const folded = useSectionFolded('claude-style-stats')
-  const stats = useFigures(sessionId, active && folded)?.run ?? null
-  if (!active) return null
-  if (stats === null) return h(Reading, null, h(Skeleton, { width: '48px' }))
-  const speed = speedText(stats)
-  return h(Reading, null, speed ?? copy('sectionTurns', { count: stats.turns }))
-})
-
-export const TokensReading = panelEntry(function TokensReadingBody({ sessionId }) {
-  const active = useSectionFoldActive()
-  const folded = useSectionFolded('claude-style-tokens')
-  const figures = useFigures(sessionId, active && folded)
-  const tokens = useTokenText()
-  if (!active) return null
-  const usage = figures?.usage ?? null
-  if (figures === null || usage === null) return h(Reading, null, h(Skeleton, { width: '48px' }))
-  const billed = usage.uncachedInputTokens + usage.cacheReadTokens + usage.cacheWriteTokens
-  return h(Reading, null, figures.cost ?? tokens(billed + usage.outputTokens))
 })
 
 export const OutputsReading = panelEntry(function OutputsReadingBody({ sessionId }) {
