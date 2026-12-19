@@ -56,6 +56,7 @@ export interface Handles {
   viewTabs: ViewTabsHandle
   headerVisibility: FeatureHandle
   headerBand: FeatureHandle
+  blankHeader: FeatureHandle
   rightbarFit: FeatureHandle
   sessionPanel: FeatureHandle
   bottomPanelFit: FeatureHandle

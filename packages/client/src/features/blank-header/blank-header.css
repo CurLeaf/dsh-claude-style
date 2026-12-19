@@ -1,0 +1,52 @@
+/* The new-session page omits the host's utility cluster; the skin keeps the
+   Session panel and Git panel switches beside the right-sidebar opener. */
+body[data-dsh-claude-style] [data-dsh-claude-part~="host-root"][data-phase="hero"] [data-dsh-claude-part~="conversation-header"] {
+  anchor-name: --dsh-claude-blank-header;
+}
+
+body[data-dsh-claude-style] [data-dsh-claude-blank-header] {
+  position: fixed;
+  top: 10px;
+  right: 64px;
+  z-index: var(--dsh-claude-layer-chrome);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
+}
+
+@supports (left: anchor(--dsh-claude-blank-header right)) {
+  body[data-dsh-claude-style] [data-dsh-claude-blank-header] {
+    top: calc(anchor(--dsh-claude-blank-header top) + 11px);
+    left: anchor(--dsh-claude-blank-header right);
+    right: auto;
+    transform: translateX(calc(-100% - 64px));
+  }
+}
+
+body[data-dsh-claude-style] [data-dsh-claude-blank-header] button {
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+}
+
+body[data-dsh-claude-style] [data-dsh-claude-blank-header] button:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+body[data-dsh-claude-style] [data-dsh-claude-blank-header] button[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.45;
+}
+
+body[data-dsh-claude-style] [data-dsh-claude-blank-header] button svg {
+  width: 16px;
+  height: 16px;
+}

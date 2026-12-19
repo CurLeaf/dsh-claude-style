@@ -151,6 +151,8 @@ export interface HostSlotOptions {
   priority?: number
   locale?: string
   label?(): string
+  /** Child slots this registration declares, rendered by its component through `renderSlot`. */
+  children?: Readonly<Record<string, { kind: 'list' | 'keyed' | 'single' | 'chain' | 'hoc', scope?: 'root' | 'session' | 'session-maybe', inline?: boolean }>>
 }
 
 /** The sidebar's pin list, as its registration's business face hands it out: the unpinned panel ids (held in memory until the host plugin reloads) and the one write. */
