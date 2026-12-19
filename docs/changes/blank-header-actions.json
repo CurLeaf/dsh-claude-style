@@ -1,8 +1,0 @@
-{
-  "at": "2026-12-19",
-  "group": "new",
-  "order": 0,
-  "external": true,
-  "zh": "在没有任何对话的新会话页头显示会话面板与 Git 面板开关",
-  "en": "Show the Session panel and Git panel switches in the header of a new Session before its first message"
-}

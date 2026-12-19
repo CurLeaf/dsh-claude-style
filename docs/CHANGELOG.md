@@ -2,6 +2,18 @@
 
 All notable changes to `dsh-claude-style` are documented here, newest first.
 
+## [0.23.11] - 2026-12-19
+
+[中文](#cn-0.23.11) | [English](#en-0.23.11)
+
+<h3 id="cn-0.23.11">新增功能</h3>
+
+- 在没有任何对话的新会话页头显示会话面板与 Git 面板开关
+
+<h3 id="en-0.23.11">New Features</h3>
+
+- Show the Session panel and Git panel switches in the header of a new Session before its first message
+
 ## [0.23.10] - 2026-12-17
 
 [中文](#cn-0.23.10) | [English](#en-0.23.10)
