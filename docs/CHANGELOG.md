@@ -2,6 +2,26 @@
 
 All notable changes to `dsh-claude-style` are documented here, newest first.
 
+## [0.23.12] - 2026-12-19
+
+[中文](#cn-0.23.12) | [English](#en-0.23.12)
+
+<h3 id="cn-0.23.12">体验优化</h3>
+
+- 升级开发依赖并完成 DeepSeek Harness 0.3.0-rc.4 的兼容性验证，现有宿主选择器、会话面板与消息操作保持可用
+
+### 移除
+
+- 移除主题自带的会话费用与价格快照，整机用量与额度由 dsh-usage-board 展示
+
+<h3 id="en-0.23.12">Improvements</h3>
+
+- Upgrade development dependencies and verify compatibility with DeepSeek Harness 0.3.0-rc.4 across the existing host selectors, session panel and message actions
+
+### Removals
+
+- Remove the theme's session cost and price snapshot; whole-machine usage and quotas are shown by dsh-usage-board
+
 ## [0.23.11] - 2026-12-19
 
 [中文](#cn-0.23.11) | [English](#en-0.23.11)
