@@ -7,7 +7,6 @@ import { createStatsCount } from './stats-count'
 import { createFooterLayout } from './footer-layout'
 import { INLINE_PROBE_ATTR, INLINE_STATS_ATTR, buildLine, writeLine } from './inline-line'
 import type { DetailStep, Line } from './inline-line'
-import type { Currency } from '@dsh-claude-style/contracts/prices'
 import type { HostText } from '@dsh-claude-style/engine/host'
 import type { StatsReading } from './stats-count'
 
@@ -17,10 +16,10 @@ export { INLINE_PROBE_ATTR, INLINE_STATS_ATTR }
  * The composer's live statistics bar (D118): one unified line for both
  * placements — `footer` (toolbar when width permits, wrapping onto the dock
  * below when narrow) and `inline` (always on the dock line below). Both share
- * horizontal alignment, the six session-aggregate figure switches, the token
+ * horizontal alignment, the session-aggregate figure switches, the token
  * unit format, and the detail ladder (`full` → `directions` → `exact` → `compact`).
  */
-export function createInlineStats(read: () => StatsReading, chatText: () => HostText | null, currency: () => Currency | null) {
+export function createInlineStats(read: () => StatsReading, chatText: () => HostText | null) {
   const footer = createFooterLayout(() => scheduleFit(true))
   let positionMode = ''
   let line: Line | null = null
@@ -36,7 +35,7 @@ export function createInlineStats(read: () => StatsReading, chatText: () => Host
   const count = createStatsCount((reading: StatsReading) => {
     const chat = chatText()
     if (line !== null && chat !== null) {
-      writeLine(line, detail, chat, reading.stats, reading.usage, reading.cost, reading.billing, reading.costPending, currency())
+      writeLine(line, detail, chat, reading.stats, reading.usage)
     }
   })
 
@@ -84,7 +83,7 @@ export function createInlineStats(read: () => StatsReading, chatText: () => Host
 
   function lineShape(reading: StatsReading, chat: HostText) {
     const twin = ensureProbe()
-    writeLine(twin, detail, chat, reading.stats, reading.usage, reading.cost, reading.billing, reading.costPending, currency())
+    writeLine(twin, detail, chat, reading.stats, reading.usage)
     let length = 0
     for (let i = 0; i < twin.root.children.length; i++) {
       const segment = twin.root.children[i] as HTMLElement
@@ -95,7 +94,7 @@ export function createInlineStats(read: () => StatsReading, chatText: () => Host
 
   function probeDetailWidth(shown: Line, step: DetailStep, chat: HostText, reading: StatsReading) {
     const twin = mountProbe(shown)
-    writeLine(twin, step, chat, reading.stats, reading.usage, reading.cost, reading.billing, reading.costPending, currency())
+    writeLine(twin, step, chat, reading.stats, reading.usage)
     return inPagePixels(twin.root.getBoundingClientRect().width)
   }
 
@@ -127,7 +126,7 @@ export function createInlineStats(read: () => StatsReading, chatText: () => Host
     fittedToolbarWidth = choice.toolbarWidth
     fittedCardWidth = choice.cardWidth
     const displayed = count.current()
-    writeLine(shown, detail, chat, displayed.stats, displayed.usage, displayed.cost, displayed.billing, displayed.costPending, currency())
+    writeLine(shown, detail, chat, displayed.stats, displayed.usage)
     fitted = true
     fittedShape = lineShape(goal, chat)
     footer.setPlacement(choice.placement)

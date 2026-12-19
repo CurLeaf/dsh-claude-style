@@ -3,10 +3,6 @@
     "zh": "总用时",
     "en": "Total time"
   },
-  "contextCost": {
-    "zh": "费用",
-    "en": "Cost"
-  },
   "statsLineLabel": {
     "zh": "对话统计信息",
     "en": "Conversation statistics"
@@ -123,10 +119,6 @@
     "zh": "选择统计栏实时展示的会话聚合指标，至少保留一项。",
     "en": "Choose which session figures appear in the bar; at least one stays on."
   },
-  "statsFooterCostTitle": {
-    "zh": "会话费用",
-    "en": "Session cost"
-  },
   "statsFooterTotalTitle": {
     "zh": "Token 用量",
     "en": "Token usage"
@@ -147,10 +139,6 @@
     "zh": "轮次与步数",
     "en": "Turns and steps"
   },
-  "statsCostBillingOffNote": {
-    "zh": "「计费币种」设为人民币或美元后显示会话费用。",
-    "en": "Pick CNY or USD in Billing currency to show session cost."
-  },
   "statsFooterTokenFormatTitle": {
     "zh": "Token 单位",
     "en": "Token units"
@@ -162,93 +150,5 @@
   "statsFooterTokenUnitsSample": {
     "zh": "1.0M tok",
     "en": "1.0M tok"
-  },
-  "billingCurrencyTitle": {
-    "zh": "计费币种",
-    "en": "Billing currency"
-  },
-  "billingCurrencyOff": {
-    "zh": "关闭",
-    "en": "Off"
-  },
-  "billingCurrencyCny": {
-    "zh": "人民币",
-    "en": "CNY"
-  },
-  "billingCurrencyUsd": {
-    "zh": "美元",
-    "en": "USD"
-  },
-  "billingTableTitle": {
-    "zh": "自定义计费表",
-    "en": "Custom price table"
-  },
-  "billingTableDesc": {
-    "zh": "按模型覆盖默认单价，同名条目优先于内置价格表。",
-    "en": "Override default rates per model; matching entries take precedence over built-in tables."
-  },
-  "billingTableEdit": {
-    "zh": "编辑",
-    "en": "Edit"
-  },
-  "billingTableCount": {
-    "zh": "{count} 条",
-    "en": "{count} rows"
-  },
-  "billingTableCountMissing": {
-    "zh": "{count} 条 · {missing} 个模型尚未计价",
-    "en": "{count} rows · {missing} unpriced models"
-  },
-  "billingTableUnit": {
-    "zh": "单位：{currency} / 百万 token",
-    "en": "Rates: {currency} per million tokens"
-  },
-  "billingTableLegend": {
-    "zh": "缓存读 · 输入 · 输出",
-    "en": "Cache read · Input · Output"
-  },
-  "billingTableModel": {
-    "zh": "模型",
-    "en": "Model"
-  },
-  "billingTableCacheRead": {
-    "zh": "缓存读",
-    "en": "Cache read"
-  },
-  "billingTableInput": {
-    "zh": "输入",
-    "en": "Input"
-  },
-  "billingTableOutput": {
-    "zh": "输出",
-    "en": "Output"
-  },
-  "billingTableAdd": {
-    "zh": "＋ 添加一行",
-    "en": "+ Add a row"
-  },
-  "billingTableLimit": {
-    "zh": "最多 {count} 条",
-    "en": "Up to {count} rows"
-  },
-  "billingTableHint": {
-    "zh": "模型名按价格表的写法填，大小写与 provider/ 前缀都不影响匹配；同名以这里的为准。",
-    "en": "Name a model as the tables do: case and a provider/ prefix do not affect the match, and a row here wins over the tables."
-  },
-  "billingTableRemove": {
-    "zh": "移除这一行",
-    "en": "Remove this row"
-  },
-  "billingTableCancel": {
-    "zh": "取消",
-    "en": "Cancel"
-  },
-  "billingTableSave": {
-    "zh": "保存",
-    "en": "Save"
-  },
-  "billingTableClose": {
-    "zh": "关闭",
-    "en": "Close"
   }
 }

@@ -1,16 +1,14 @@
 import { hostSessions } from '@dsh-claude-style/engine/host'
 import type { HostContext } from '@dsh-claude-style/engine/host'
-import type { Currency } from '@dsh-claude-style/contracts/prices'
 import type { HostSnapshotSource, HostSessionStatsProjection, HostTokenUsageProjection } from '@dsh-claude-style/contracts/services'
 
 /**
  * The host's key-addressed read faces for one session (D40): each answers the
  * projection's current value and subscribes to its frames.
  *
- * Two surfaces follow one session's figures — the composer's readout and the
- * details rail — so the lookup stands here and both read it. Null while the host
- * serves no projection seat for that session, which is how a host that names no
- * projections answers at all.
+ * The statistics surfaces follow one session's figures, so the lookup stands
+ * here and both read it. Null while the host serves no projection seat for that
+ * session, which is how a host that names no projections answers at all.
  * @param ctx - the page's host context, or null before the install hands it over.
  * @param sessionId - the session whose projections are wanted.
  * @param keys - the projection keys to read.
@@ -28,8 +26,8 @@ export function sessionProjectionFaces(ctx: HostContext | null, sessionId: strin
 
 /**
  * One session's figures as both faces of them print it (D118): the composer's
- * line below the input and the session panel's two tables are read from this one entry,
- * so the page shows one set of numbers and not two that disagree.
+ * line below the input and the session panel's two tables are read from this one
+ * entry, so the page shows one set of numbers and not two that disagree.
  *
  * The host settles its projections a step at a time (`tokenUsage` moves on
  * `assistant/message`), so a settled total stands still through a whole answer.
@@ -42,19 +40,4 @@ export interface SessionFigures {
   sessionId: string
   stats: HostSessionStatsProjection | null
   usage: HostTokenUsageProjection | null
-  /** Micro units of `currency`, or null while no figure is known. */
-  cost: number | null
-  /** The currency the cost was priced in, or null while billing is off. */
-  currency: Currency | null
-}
-
-/** The shown session's cost in micro units, in the currency billing follows. */
-export interface SessionCostReading {
-  /** The host session the figure belongs to. */
-  sessionId: string
-  cost: number | null
-  currency: Currency
-  pending: boolean
-  /** Whether the route bills at the platform's own list (the official models only). */
-  official: boolean
 }

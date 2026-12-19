@@ -380,29 +380,6 @@ body[data-dsh-claude-style] .dsh-claude-inline-stats[data-dsh-claude-inline-prob
 body[data-dsh-claude-style] .dsh-claude-inline-arrow {
   color: var(--dsw-alias-label-tertiary);
 }
-/* The session's cost: the line's own figure style, the currency symbol
-   carrying the unit (features/context-stats/inline-stats.ts). On its own line
-   the figure hugs its amount like every other figure, so the figures keep the
-   line's own gap. */
-body[data-dsh-claude-style] .dsh-claude-inline-cost {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  font-variant-numeric: tabular-nums;
-}
-/* In the toolbar the segment keeps an amount's own measure: the line leads with
-   the cost there, so a switch's box stands where no pair of figures can show its
-   slack, and the room the amount does not need is the line's leading edge
-   instead of a gap between two figures (docs/STYLE.md). */
-body[data-dsh-claude-style] [data-dsh-claude-footer-line="toolbar"] .dsh-claude-inline-cost {
-  min-width: 7ch;
-  justify-content: flex-end;
-}
-/* No figure for this session yet: the segment keeps its place with a dash. */
-body[data-dsh-claude-style] .dsh-claude-inline-cost[data-pending] {
-  color: var(--dsw-alias-label-tertiary);
-}
-
 /* A figure is its words laid out in a row, on the line's baseline
    (features/context-stats/inline-stats.ts builds one). */
 body[data-dsh-claude-style] .dsh-claude-digit-group {

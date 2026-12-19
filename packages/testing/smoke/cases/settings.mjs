@@ -21,7 +21,7 @@ export default {
     const sameMembers = (actual = [], target = []) =>
       actual.length === target.length && new Set(actual).size === target.length && target.every((item) => actual.includes(item))
     const expected = {
-      general: ['brand', 'username', 'pageZoom', 'interfaceFontSize', 'sodium', 'soundCues', 'systemNotifications', 'statsFooterTokenFormat', 'billingCurrency', 'billingTable'],
+      general: ['brand', 'username', 'pageZoom', 'interfaceFontSize', 'sodium', 'soundCues', 'systemNotifications', 'statsFooterTokenFormat'],
       appearance: ['sidebarBrand', 'brandLockup', 'typeface', 'homeLayout', 'homeSessionScope', 'homeRipple', 'mascot', 'mascotScope', 'palette', 'paletteCards', 'backgroundOpacity'],
       conversation: ['viewTabs', 'hideToolbarOutsideConversation', 'headerBand', 'processRows', 'questionCard', 'answerAnchor', 'turnNavPosition', 'messageActions'],
       composer: ['composerScope', 'composerBottomGap', 'permissionsControl', 'modelPicker', 'effortSlider', 'effortAccent', 'modelDescriptions', 'modelGroupsFolded', 'quickProviders', 'peakrate', 'contextDisplay', 'statsPosition'],
@@ -30,7 +30,7 @@ export default {
     }
     const generalGroups = [
       { label: 'Basics and notifications', rows: ['brand', 'username', 'pageZoom', 'interfaceFontSize', 'sodium', 'soundCues', 'systemNotifications'] },
-      { label: 'Usage and billing', rows: ['statsFooterTokenFormat', 'billingCurrency', 'billingTable'] },
+      { label: 'Usage', rows: ['statsFooterTokenFormat'] },
     ]
     const conversationGroups = [
       { label: 'Header and views', rows: ['viewTabs', 'hideToolbarOutsideConversation', 'headerBand'] },
@@ -110,7 +110,7 @@ export default {
       JSON.stringify(typefaceNote))
     const off = settings.parentsOff || {}
     check('a titled sub-row folds out of the tab while an ancestor switch in its parent chain is off',
-      !!off.general && sameMembers(off.general.rows, expected.general.filter(key => key !== 'billingTable')) &&
+      !!off.general && sameMembers(off.general.rows, expected.general) &&
         !!off.appearance && sameMembers(off.appearance.rows, expected.appearance.filter(key => !['mascotScope', 'paletteCards', 'backgroundOpacity'].includes(key))) &&
         sameMembers(off.appearance.disabled, ['homeSessionScope']) &&
         !!off.conversation && sameMembers(off.conversation.rows, [...expected.conversation, 'rewindCheckpoints']) &&
@@ -122,7 +122,7 @@ export default {
       offAppearance.indexOf('paletteCards') === -1 && offAppearance.indexOf('backgroundOpacity') === -1,
       JSON.stringify(offAppearance))
     const unmet = settings.requirementsOff || {}
-    check('with the composer restyle off, bottom gap folds away, the model picker with its sub-rows, the permission control and the meter/bar rows grey out while global billing in General stays live; with the footer takeover off, its sub-row folds away',
+    check('with the composer restyle off, bottom gap folds away, the model picker with its sub-rows, the permission control and the meter/bar rows grey out while the global token unit row in General stays live; with the footer takeover off, its sub-row folds away',
       !!unmet.general && sameMembers(unmet.general.disabled, []) &&
         !!unmet.composer && sameMembers(unmet.composer.rows, expected.composer.filter(key => key !== 'composerBottomGap')) &&
         sameMembers(unmet.composer.disabled, ['permissionsControl', 'modelPicker', ...MODEL_CHILDREN, 'contextDisplay', 'statsPosition']) &&

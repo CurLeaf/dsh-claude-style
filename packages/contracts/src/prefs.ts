@@ -7,7 +7,6 @@ import { PACKAGE_NAME } from '@dsh-claude-style/contracts/package'
 import { HEX_COLOR_RE, mergeRecordOverlay } from '@dsh-claude-style/contracts/records'
 import { OFFICIAL_MODEL_GROUP } from '@dsh-claude-style/contracts/services'
 import { PALETTE_SCHEME_CUSTOM, PALETTE_SCHEME_ENTRY_MAX, PALETTE_SCHEME_FOLLOW, PALETTE_SCHEME_ID_MAX, PALETTE_SCHEME_LIMIT, carryClassicInlineCode, carryCustomPalette, findPaletteScheme, normalizePaletteSchemes, parsePaletteScheme } from '@dsh-claude-style/contracts/palette-schemes'
-import { CURRENCIES, CURRENCY_CNY } from '@dsh-claude-style/contracts/prices'
 import { BRAND_INK_ORIGINAL, BRAND_INKS, BRANDING_PRESET_ENTRY_MAX, BRANDING_PRESET_ID_MAX, BRANDING_PRESET_LIMIT, brandingVendorOf, findBrandingPreset, normalizeBrandingPresets, parseBrandingPreset } from '@dsh-claude-style/contracts/branding-presets'
 import {
   CONTEXT_RAMP_CLASSIC,
@@ -26,11 +25,6 @@ export {
 } from '@dsh-claude-style/contracts/context-ramp'
 import { SOUND_LEVELS, SOUND_LEVEL_OFF } from '@dsh-claude-style/contracts/sound'
 import { clampFontStack, FONT_NAME_MAX, FONT_STACK_MAX } from '@dsh-claude-style/contracts/typeface'
-
-/** The billing choice's off value: no figure is drawn and no settlement is priced. */
-export const BILLING_OFF = 'off'
-/** The billing choices, in the settings' order: the two official tables, or no billing at all. */
-export const BILLING_CHOICES = [BILLING_OFF, ...CURRENCIES] as const
 
 /** Brand marks selectable from the settings page. `claude` is the default. */
 export const BRAND_CLAUDE = 'claude'
@@ -251,9 +245,6 @@ export const QUICK_PROVIDERS_MAX = 64
 export const PROVIDER_ID_MAX = 128
 /** Hidden-panel limits; Plugins is host-pinned and must never be stored as hidden. */
 export { PANEL_ID_MAX, PLUGINS_PANEL_ID, SIDEBAR_HIDDEN_MAX } from '@dsh-claude-style/contracts/appearance-overlays'
-/** Custom-price storage limits; decimal text avoids losing entered digits to floats. */
-export const PRICE_ROWS_MAX = 32
-
 /** Storage cap choices for workspace rewind checkpoints. */
 export const REWIND_STORAGE_LIMIT_256MB = '256mb'
 export const REWIND_STORAGE_LIMIT_512MB = '512mb'
@@ -410,14 +401,9 @@ export const PREFS = {
   statsFooterSpeed: { type: 'boolean', default: false },
   statsFooterTtft: { type: 'boolean', default: false },
   statsFooterCache: { type: 'boolean', default: true },
-  statsFooterCost: { type: 'boolean', default: true },
   statsFooterTotal: { type: 'boolean', default: true },
   /** How the statistics bar, context popover and session panel write token figures (D118). */
   statsFooterTokenFormat: { type: 'choice', values: FOOTER_TOKEN_FORMATS, default: FOOTER_TOKEN_UNITS },
-  /** Which official price table the session's cost follows, or off for no figure at all. */
-  billingCurrency: { type: 'choice', values: BILLING_CHOICES, default: CURRENCY_CNY },
-  /** Custom `model|input|cacheRead|output` rows per million tokens; blank buckets inherit official rates. */
-  billingTable: { type: 'list', default: [], max: PRICE_ROWS_MAX, entryMax: 256, drop: [] },
   workspaceView: { type: 'boolean', default: true },
   sidebarSearch: { type: 'boolean', default: true },
   searchStyle: { type: 'choice', values: SEARCH_STYLES, default: SEARCH_STYLE_STANDALONE },

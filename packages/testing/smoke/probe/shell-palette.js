@@ -565,7 +565,7 @@
         })()
         window.__pushForm({ messageActions: true })
         r.settings.messageActionsOn = renderTab('conversation')
-        window.__pushForm({ messageActions: true, rewindCheckpoints: false, modelPicker: false, mascot: 'off', sidebarSearch: false, palette: 'host', billingCurrency: 'off' })
+        window.__pushForm({ messageActions: true, rewindCheckpoints: false, modelPicker: false, mascot: 'off', sidebarSearch: false, palette: 'host' })
         r.settings.parentsOff = {
           general: renderTab('general'),
           appearance: renderTab('appearance'),
@@ -573,10 +573,10 @@
           composer: renderTab('composer'),
           sidebar: renderTab('sidebar'),
         }
-        window.__pushForm({ messageActions: false, rewindCheckpoints: true, modelPicker: true, mascot: 'brand', sidebarSearch: true, palette: 'claude', billingCurrency: 'CNY' })
+        window.__pushForm({ messageActions: false, rewindCheckpoints: true, modelPicker: true, mascot: 'brand', sidebarSearch: true, palette: 'claude' })
         // The rows that wait for another setting: the composer restyle off greys
         // the picker, its sub-rows, the permission control and the meter/bar
-        // rows while global billing in General stays live; Home only still leaves
+        // rows while the global token unit row in General stays live; Home only still leaves
         // the meter and statistics bar without a conversation to stand in.
         window.__pushForm({ composerScope: 'off', collapseFooter: false })
         r.settings.requirementsOff = { general: renderTab('general'), composer: renderTab('composer'), sidebar: renderTab('sidebar') }

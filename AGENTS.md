@@ -87,8 +87,8 @@ Captures go through `scripts/shared/privacy.mjs`; a failed leak scan fails the r
 | Package | Role | Typecheck config |
 |---|---|---|
 | `packages/client/` | Browser half: entry, `core/`, `shared/`, `theme/`, 50 feature dirs (52 manifests), `data/model-descriptions.json` | `tsconfig.json` |
-| `packages/host/` | Node host half: private routes, settings/overlay, usage, cost, search, session panel, checkpoints/rewind, sound, `data/` snapshots | `packages/host/tsconfig.json` |
-| `packages/contracts/` | Shared selectors (`dom.ts`, `table.ts`), routes, services, prefs, tokens, pricing, billing, records (zero DOM runtime state) | both configs |
+| `packages/host/` | Node host half: private routes, settings/overlay, usage, search, session panel, checkpoints/rewind, sound, `data/` snapshots | `packages/host/tsconfig.json` |
+| `packages/contracts/` | Shared selectors (`dom.ts`, `table.ts`), routes, services, prefs, tokens, records (zero DOM runtime state) | both configs |
 | `packages/engine/` | Skin-agnostic host mechanisms (D73): `src/` (browser bus, scheduler, scroll owner, parts, stylesheet, settings binding) and `node/` (HTTP fence, static files, cache files, log reader) | `src/` in `tsconfig.json`; `node/` in `packages/host/tsconfig.json` |
 | `packages/assets/` | Source SVGs, brand marks, mascot sheets, shipped OFL fonts (`fonts/OFL.txt`), asset pipeline (`assets.mjs`) | — |
 | `packages/testing/` | Layered specs (`specs/logic/`, `specs/mechanism/`, `specs/behaviour/`), stand-in/host smoke (`smoke/`), real-host `scenarios/`, `faults/`, and snapshot/ledger `data/` | `packages/testing/tsconfig.json` |
@@ -130,7 +130,7 @@ Generated catalog and voided numbers live in [docs/adr/README.md](docs/adr/READM
 - **Coexistence & yield**: D74 (yield whole page to peers), D88 (yield borrowed view state), D111 (fork lineage & yield to `dsh-rewind`), D114 (Sodium silent switch).
 - **Visual, tokens & compilation**: D9 (CSS evidence & tokens), D81 (page scale vs host overlays), D93 (canvas per-block motion), D97 (palette text seeds), D98 (settings copy scope), D101 (bucketed selector compilation), D108 (feature-owned stylesheet).
 - **Conversation, scroll & input**: D5 (model copy as data), D70 (clause from reasoning), D79 (model rules read id & name), D84 (answer first-line anchor), D90 (kept row heights), D91 (session-switch broadcast), D116 (dense stream follow), D107 (reveal step subject), D115 (in-place composer Markdown).
-- **Telemetry, panel & cues**: D80 (price/schedule snapshots & host billing), D89 (host sound cues), D100 (manual `/compact` offer), D103 (streaming underestimate layer), D104 (eight context categories), D118 (session panel card & section fold).
+- **Telemetry, panel & cues**: D89 (host sound cues), D100 (manual `/compact` offer), D103 (streaming underestimate layer), D104 (eight context categories), D118 (session panel card & section fold), D119 (usage and quota view in `dsh-usage-board`).
 - **Workflow & testing**: D83 (work orders & temporary files), D92 (layered testing evidence & selection).
 
 ## Commands

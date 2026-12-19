@@ -7,8 +7,7 @@
    window (packages/client/src/features/mascot/mascot-bubble.ts), right-aligned
    on it, so it never reaches past the composer's right edge. The text is the
    PoxiaoPixel subset at its 12px design size, where each of its pixels is one
-   CSS pixel. The balance is the figure that matters; the session's cost under
-   it takes the quiet ink. */
+   CSS pixel. */
 
 body[data-dsh-claude-style] .dsh-claude-mascot-bubble {
   position: absolute;
@@ -55,8 +54,8 @@ body[data-dsh-claude-style] .dsh-claude-mascot-bubble::after {
     -2px 2px 0 0 var(--dsw-alias-brand-primary, #d97757);
 }
 
-/* A row is its label and its figures on one grid, so the figures of the two
-   rows line up; a second currency's figure takes the next line under the first. */
+/* A row is its label and its figures on one grid; a second currency's figure
+   takes the next line under the first. */
 body[data-dsh-claude-style] .dsh-claude-mascot-bubble-row {
   display: contents;
 }
@@ -68,8 +67,4 @@ body[data-dsh-claude-style] .dsh-claude-mascot-bubble-label {
 body[data-dsh-claude-style] .dsh-claude-mascot-bubble-figure {
   grid-column: 2;
   text-align: right;
-}
-
-body[data-dsh-claude-style] .dsh-claude-mascot-bubble-row[data-row="session"] > :is(.dsh-claude-mascot-bubble-label, .dsh-claude-mascot-bubble-figure) {
-  color: var(--dsw-alias-label-tertiary, #91888a);
 }

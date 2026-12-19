@@ -53,42 +53,4 @@ export default spec({ page: 'stats-inline' }, ({ test }) => {
     t.expectThat.equal(turns.at(-1), 22, 'the line shows the new reading')
   })
 
-  /**
-   * The session's cost is a segment of the line in its own place: between the
-   * written-back tokens and the cache share, standing as the currency symbol
-   * and a dash until the host prices the session.
-   */
-  test('the session cost is a segment of the line, ahead of the cache share', async (t) => {
-    await t.prefs({ motion: 'reduced' })
-    await seatSession(t)
-    const order = await t.page.evaluate(([line, cost]) => {
-      const root = document.querySelector(line)
-      const figure = root === null ? null : root.querySelector(cost)
-      if (root === null || figure === null || figure.parentElement === null) return null
-      const segments = [...root.children]
-      const index = segments.indexOf(figure.parentElement)
-      return {
-        index,
-        last: segments.length - 1,
-        hidden: figure.parentElement.hidden,
-        text: figure.textContent,
-      }
-    }, [t.surface('stats.inline-line'), t.surface('stats.inline-cost')])
-    t.expectThat.equal(order !== null && order.index > 0 && order.index < order.last, true,
-      `the cost stands between the tokens and the cache share (${JSON.stringify(order)})`)
-    t.expectThat.equal(order === null ? null : order.hidden, false, 'the segment keeps its place')
-    t.expectThat.equal(order === null ? null : order.text, '¥—', 'no price snapshot answered, so the segment stands as a dash')
-  })
-
-  /** The reader can take billing off: the segment is not drawn and nothing is asked. */
-  test('with billing off the cost segment is not drawn', async (t) => {
-    await t.prefs({ motion: 'reduced', billingCurrency: 'off' })
-    await seatSession(t)
-    const hidden = await t.page.evaluate(([line, cost]) => {
-      const root = document.querySelector(line)
-      const figure = root === null ? null : root.querySelector(cost)
-      return figure === null ? null : figure.parentElement.hidden
-    }, [t.surface('stats.inline-line'), t.surface('stats.inline-cost')])
-    t.expectThat.equal(hidden, true, 'billing off hides the segment')
-  })
 })

@@ -6,7 +6,6 @@ import { createStatsCount } from './stats-count'
 import { sessionStatsSections } from './stats-model'
 import { CONTEXT_STATS_ATTR, contextPanel, hostStatsDetailed } from './stats-panel'
 import type { HostText } from '@dsh-claude-style/engine/host'
-import type { Currency } from '@dsh-claude-style/contracts/prices'
 import type { StatsReading } from './stats-count'
 
 /**
@@ -46,10 +45,9 @@ const COMPACT_SKELETON_ITEMS = 4
  *
  * @param read - the whole reading the block writes.
  * @param chatText - the host's `chat` translate seat, or null when it is absent.
- * @param currency - which price table the cost figure follows.
  * @returns { render, stopSkeleton, resetContent }.
  */
-export function createStatsBlock(read: () => StatsReading, chatText: () => HostText | null, currency: () => Currency | null) {
+export function createStatsBlock(read: () => StatsReading, chatText: () => HostText | null) {
   /** The block's last written rows, so an unchanged pass rebuilds nothing. */
   let blockSignature = ''
   let blockCells: HTMLElement[] = []
@@ -84,7 +82,7 @@ export function createStatsBlock(read: () => StatsReading, chatText: () => HostT
       cacheWriteTokens: Math.round(reading.usage.cacheWriteTokens),
       outputTokens: Math.round(reading.usage.outputTokens),
     }
-    return { stats, usage, cost: reading.cost, billing: reading.billing, costPending: reading.costPending }
+    return { stats, usage }
   }
 
   /** Write one reading onto the open panel, wherever the count stands between two. */
@@ -190,7 +188,7 @@ export function createStatsBlock(read: () => StatsReading, chatText: () => HostT
    */
   function writeBlock(panel: Element, reading: StatsReading, chat: HostText, compact: boolean) {
     const units = readPrefs().statsFooterTokenFormat === FOOTER_TOKEN_UNITS
-    const sections = sessionStatsSections(reading.stats, reading.usage, reading.cost, currency(), chat, compact, units)
+    const sections = sessionStatsSections(reading.stats, reading.usage, chat, compact, units)
     if (sections.length === 0) {
       removeContextBlock(panel)
       return

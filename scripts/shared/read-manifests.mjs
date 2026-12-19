@@ -14,7 +14,7 @@ const SUFFIX = '.manifest.ts'
 /** The preference table both halves share: a settings row names one of its keys (D73). */
 const { PREFS } = loadModule('packages/contracts/src/prefs.ts')
 /** Where a settings row can stand (core/feature.ts SettingsRowSlot): the strip's tabs and their labelled groups. */
-const SETTINGS_SLOTS = new Set(['general', 'billing', 'appearance', 'conversation-header', 'conversation', 'composer', 'statistics', 'sidebar', 'motion'])
+const SETTINGS_SLOTS = new Set(['general', 'usage', 'appearance', 'conversation-header', 'conversation', 'composer', 'statistics', 'sidebar', 'motion'])
 /** The settings page's own copy: the lines two features' rows share live there (D76). */
 const SETTINGS_COPY = (() => {
   const file = path.join(FEATURES, 'settings', 'settings.copy.json')

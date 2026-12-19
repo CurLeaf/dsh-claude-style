@@ -123,7 +123,7 @@
   "ongoingSample": { "zh": "后台对话示例", "en": "Background chat" },
   "tabGeneral": { "zh": "通用", "en": "General" },
   "groupGeneral": { "zh": "基础与通知", "en": "Basics and notifications" },
-  "groupBilling": { "zh": "用量与计费", "en": "Usage and billing" },
+  "groupUsage": { "zh": "用量", "en": "Usage" },
   "tabAppearance": { "zh": "外观", "en": "Appearance" },
   "tabConversation": { "zh": "对话", "en": "Chat" },
   "groupConversationHeader": { "zh": "顶栏与视图", "en": "Header and views" },

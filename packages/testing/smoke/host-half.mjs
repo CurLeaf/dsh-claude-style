@@ -14,7 +14,7 @@ import { ROOT, HOST, same, check } from './shared.mjs'
 import { hostUsage } from './host-half-usage.mjs'
 import { hostSound } from './host-half-sound.mjs'
 import { hostPanel } from './host-half-panel.mjs'
-import { hostSearch, said } from './host-half-search.mjs'
+import { hostSearch } from './host-half-search.mjs'
 import { hostBrand } from './host-half-brand.mjs'
 import { hostMascotPacks } from './host-half-mascot-packs.mjs'
 import { hostCache } from './host-half-cache.mjs'
@@ -211,99 +211,15 @@ async function hostHalf() {
   const wrongMethod = await request(rate, '/@qzsy/dsh-claude-style/peakrate', 'DELETE', '', browser)
   check('a method the rate route does not take is turned away', wrongMethod.status === 405, `HTTP ${wrongMethod.status}`)
 
-  // The price snapshot and the session cost, on the same terms: the snapshot is
-  // the copy the package ships, the cost is priced from the session's own log,
-  // and both routes run the fence and refuse a session id that names a path.
-  // The log is a scratch one whose single settlement names its route and its
-  // instant: 1,000 uncached input and 800 output tokens on Flash, off-peak.
-  console.log('\nhost half — the price snapshot and the session cost')
-  const costHost = fakeHost(mod, {
-    fenced: true,
-    home: scratchHome,
-    events: {
-      'session-priced': [
-        said(1, Date.parse('2026-10-17T02:00:00Z'), '一张价目表'),
-        {
-          seq: 2,
-          time: Date.parse('2026-10-17T02:00:00Z'),
-          type: 'assistant/message',
-          turn: 1,
-          step: 1,
-          data: {
-            usage: { inputTokens: 1000, outputTokens: 800, cacheReadTokens: 0, cacheWriteTokens: 0 },
-            message: { content: [{ type: 'text', text: 'Yes.' }], source: { model: 'deepseek-flash' } },
-          },
-        },
-      ],
-      // A route only the public catalogue prices: the picker's own id for Kimi
-      // K3, one million output tokens, no clock of its own.
-      'session-catalog': [
-        {
-          seq: 1,
-          time: Date.parse('2026-10-17T02:00:00Z'),
-          type: 'assistant/message',
-          turn: 1,
-          step: 1,
-          data: {
-            usage: { inputTokens: 0, outputTokens: 1_000_000, cacheReadTokens: 0, cacheWriteTokens: 0 },
-            message: { source: { model: 'k3-256k' } },
-          },
-        },
-      ],
-    },
-    stored: [{ header: { id: 'session-priced' }, revision: 'p1' }, { header: { id: 'session-catalog' }, revision: 'c1' }],
-  })
-  const refusedPrices = await request(costHost, '/@qzsy/dsh-claude-style/prices', 'GET', '', crossSite)
-  check('cross-site page: the price snapshot is refused',
-    refusedPrices.status === 401 || refusedPrices.status === 403, `HTTP ${refusedPrices.status}`)
-  const pricesAnswer = await request(costHost, '/@qzsy/dsh-claude-style/prices', 'GET', '', browser)
-  const pricesBody = pricesAnswer.status === 200 ? JSON.parse(pricesAnswer.body) : null
-  check('the price snapshot answers both official tables for the shipped models',
-    pricesBody !== null && pricesBody.ok === true && pricesBody.origin === 'bundled' &&
-      pricesBody.document?.models?.['deepseek-flash']?.CNY?.peak?.output === 8 &&
-      pricesBody.document?.models?.['deepseek-flash']?.USD?.offPeak?.output === 0.6 &&
-      typeof pricesBody.document?.schedule?.holidays?.length === 'number',
-    JSON.stringify({ status: pricesAnswer.status, models: Object.keys(pricesBody?.document?.models ?? {}) }))
-  const refusedCost = await request(costHost, '/@qzsy/dsh-claude-style/session-cost?id=session-priced', 'GET', '', crossSite)
-  check('cross-site page: the session cost is refused',
-    refusedCost.status === 401 || refusedCost.status === 403, `HTTP ${refusedCost.status}`)
-  const shapedCost = await request(costHost, '/@qzsy/dsh-claude-style/session-cost?id=..%2Fetc', 'GET', '', browser)
-  check('a session id that names a path is refused', shapedCost.status === 400, `HTTP ${shapedCost.status}`)
-  const costAnswer = await request(costHost, '/@qzsy/dsh-claude-style/session-cost?id=session-priced', 'GET', '', browser)
-  const costBody = costAnswer.status === 200 ? JSON.parse(costAnswer.body) : null
-  // Flash's off-peak table: 1,000 uncached input at ¥1/M and 800 output at ¥4/M
-  // give 1,000 + 3,200 micro-yuan; the same call in USD gives 150 + 480.
-  check('a session the host can read is priced from its own settlements, in both currencies',
-    costBody !== null && costBody.ok === true && costBody.value !== null &&
-      costBody.value.cny === 4_200 && costBody.value.usd === 630 && costBody.value.partial === false,
-    JSON.stringify(costBody?.value ?? costBody))
-  const missing = await request(costHost, '/@qzsy/dsh-claude-style/session-cost?id=no-such-session', 'GET', '', browser)
-  check('a session the host cannot read answers no figure rather than zero',
-    missing.status === 200 && JSON.parse(missing.body).value === null, JSON.stringify(missing))
-  // The catalogue's USD list price for kimi-k3 is 3/3/15 per million tokens,
-  // and its vendor publishes a CNY line of 20/2/100: one million output tokens
-  // is 15 USD and 100 CNY, with the published line answering as it stands.
-  const catalogAnswer = await request(costHost, '/@qzsy/dsh-claude-style/session-cost?id=session-catalog', 'GET', '', browser)
-  const catalogBody = catalogAnswer.status === 200 ? JSON.parse(catalogAnswer.body) : null
-  check('a model only the public catalogue prices answers at its list price, in both currencies',
-    catalogBody !== null && catalogBody.ok === true && catalogBody.value !== null &&
-      catalogBody.value.usd === 15_000_000 && catalogBody.value.cny === 100_000_000 &&
-      catalogBody.value.partial === false,
-    JSON.stringify(catalogBody?.value ?? catalogBody))
-
   await hostPanel({ mod, fakeHost, request, browser, crossSite, scratchHome })
 
-  for (const currency of ['CNY', 'USD']) {
-    const priced = await request(costHost, '/@qzsy/dsh-claude-style/session-cost?id=session-catalog&cur=' + currency
-      + '&b=' + encodeURIComponent('k3-256k|||7'), 'GET', '', browser)
-    check('custom rates follow a switch to ' + currency, JSON.parse(priced.body).value?.[currency.toLowerCase()] === 7_000_000, priced.body)
-  }
+  const overlayHost = fakeHost(mod, { fenced: true, home: scratchHome })
   const overlay = '/@qzsy/dsh-claude-style/appearance-overlays'
   const saves = await Promise.all([
-    request(costHost, overlay, 'PUT', JSON.stringify({ paletteColorsOverride: 'brand' }), browser),
-    request(costHost, overlay, 'PUT', JSON.stringify({ brandingPresetOverride: 'deepseek' }), browser),
+    request(overlayHost, overlay, 'PUT', JSON.stringify({ paletteColorsOverride: 'brand' }), browser),
+    request(overlayHost, overlay, 'PUT', JSON.stringify({ brandingPresetOverride: 'deepseek' }), browser),
   ])
-  const overlayRead = JSON.parse((await request(costHost, overlay, 'GET', '', browser)).body).value
+  const overlayRead = JSON.parse((await request(overlayHost, overlay, 'GET', '', browser)).body).value
   check('independent appearance edits from two pages both persist', saves.every(save => save.status === 200)
     && overlayRead?.paletteColorsOverride === 'brand' && overlayRead.brandingPresetOverride === 'deepseek', JSON.stringify(overlayRead))
   await hostRewind({ mod, fakeHost, request, browser, crossSite })
@@ -446,8 +362,6 @@ async function hostHalf() {
   const scopedHost = fakeHost(mod, {
     fenced: false,
     home: scratchHome,
-    events: { 'session-priced': [said(1, Date.parse('2026-10-17T02:00:00Z'), 'peer scope')] },
-    stored: [{ header: { id: 'session-priced' }, revision: 'p1' }],
   })
   const remoteHeaders = { host: '192.168.1.23:43120', origin: 'https://remote.example', 'sec-fetch-site': 'cross-site' }
   const ownerPeer = { principal: { kind: 'owner' }, signal: new AbortController().signal }
@@ -459,14 +373,11 @@ async function hostHalf() {
     (await request(scopedHost, USER, 'GET', '', remoteHeaders, '192.168.1.23', ownerPeer)).status === 200)
   check('authenticated owner peer passes session delete',
     (await request(scopedHost, DELETE, 'POST', JSON.stringify({ sessionId: scratchId }), remoteHeaders, '192.168.1.23', ownerPeer)).status === 200)
-  check('authenticated owner peer passes session cost read',
-    (await request(scopedHost, '/@qzsy/dsh-claude-style/session-cost?id=session-priced', 'GET', '', remoteHeaders, '192.168.1.23', ownerPeer)).status === 200)
   check('authenticated owner peer passes brand status read',
     (await request(scopedHost, '/@qzsy/dsh-claude-style/brand', 'GET', '', remoteHeaders, '192.168.1.23', ownerPeer)).status === 200)
   for (const [label, scope] of [['non-owner peer', viewerPeer], ['aborted peer', abortedPeer]]) {
     check(`${label}: username read refused`, (await request(scopedHost, USER, 'GET', '', browser, '127.0.0.1', scope)).status === 403)
     check(`${label}: session delete refused`, (await request(scopedHost, DELETE, 'POST', JSON.stringify({ sessionId: 'session-smoke-absent' }), browser, '127.0.0.1', scope)).status === 403)
-    check(`${label}: session cost refused`, (await request(scopedHost, '/@qzsy/dsh-claude-style/session-cost?id=session-priced', 'GET', '', browser, '127.0.0.1', scope)).status === 403)
     check(`${label}: brand status refused`, (await request(scopedHost, '/@qzsy/dsh-claude-style/brand', 'GET', '', browser, '127.0.0.1', scope)).status === 403)
   }
   fs.rmSync(scratchHome, { recursive: true, force: true })

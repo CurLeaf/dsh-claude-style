@@ -44,11 +44,10 @@ async function runAsyncCheck(label, fn) {
 
 export async function hostProperties({ mod, fakeHost, request, browser }) {
   console.log('\nhost half — property and bounded invariant checks')
-  const [httpMod, pathsMod, usageFold, sessionCost, panelCtx, rewindMod] = await Promise.all([
+  const [httpMod, pathsMod, usageFold, panelCtx, rewindMod] = await Promise.all([
     importEngineNode('http.ts'),
     importHost('paths.js'),
     importHost('usage-fold.js'),
-    importHost('session-cost.js'),
     importHost('session-panel-context.js'),
     importHost('session-rewind.js'),
   ])
@@ -191,36 +190,6 @@ export async function hostProperties({ mod, fakeHost, request, browser }) {
     ])
     const upgradedDay = [...upgraded.days.values()][0]
     assert.equal(upgradedDay.models?.get('deepseek-chat')?.input, 100)
-  })
-
-  runCheck('session-cost stays non-negative and updates when a same-usage attempt upgrades to a priced model', () => {
-    const doc = {
-      schemaVersion: 1,
-      updatedAt: '2026-10-20',
-      schedule: { timeZone: 'UTC', peakDays: [1, 2, 3, 4, 5], peakWindows: [], holidays: [], holidayZone: 'UTC' },
-      models: {
-        'demo-model': {
-          USD: { offPeak: { cacheHit: 1, cacheMiss: 2, output: 4 }, peak: { cacheHit: 1, cacheMiss: 2, output: 4 } },
-          CNY: { offPeak: { cacheHit: 5, cacheMiss: 10, output: 20 }, peak: { cacheHit: 5, cacheMiss: 10, output: 20 } },
-        },
-      },
-      aliases: {},
-      catalog: {},
-    }
-    const t0 = Date.UTC(2026, 2, 10, 10, 0, 0)
-    const missingKeys = sessionCost.foldSessionCost([
-      { seq: 1, type: 'assistant/message', time: t0, data: { message: { source: { model: 'demo-model' } }, usage: { inputTokens: 100, outputTokens: 50 } } },
-      { seq: 2, type: 'assistant/message', time: t0 + 1000, data: { message: { source: { model: 'demo-model' } }, usage: { inputTokens: 100, outputTokens: 50 } } },
-    ], doc)
-    assert.equal(missingKeys.usd, 800)
-    assert.equal(missingKeys.cny, 4000)
-
-    const upgraded = sessionCost.foldSessionCost([
-      { seq: 1, type: 'assistant/attempt', time: t0, data: { turn: 1, step: 1, usage: { inputTokens: 100, outputTokens: 50 } } },
-      { seq: 2, type: 'assistant/message', time: t0 + 1000, data: { turn: 1, step: 1, message: { source: { model: 'demo-model' } }, usage: { inputTokens: 100, outputTokens: 50 } } },
-    ], doc)
-    assert.equal(upgraded.usd, 400)
-    assert.equal(upgraded.model, 'demo-model')
   })
 
   runCheck('session-panel-context batch folding equals one-by-one folding and conserves category sums', () => {

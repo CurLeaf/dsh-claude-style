@@ -15,9 +15,9 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 COPY = ROOT / 'packages/client/src/features/mascot/mascot.copy.json'
 OUT = ROOT / 'packages/assets/src/fonts/ClaudeStylePixel.woff2'
 FAMILY = 'Claude Style Pixel'
-LABEL_KEYS = ('mascotBalanceLabel', 'mascotSessionLabel')
-# The figures: formatMoneyMicro's digits, point and dash, both currency signs,
-# and the minus an overdrawn balance carries.
+LABEL_KEYS = ('mascotBalanceLabel',)
+# The figures: the balance's digits, point and dash, both currency signs, and
+# the minus an overdrawn balance carries.
 FIGURES = '0123456789.-—¥$'
 
 

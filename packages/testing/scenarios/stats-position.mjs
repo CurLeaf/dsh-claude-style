@@ -172,7 +172,6 @@ function statsPositionScenario({ check }) {
       '    statsFooterAlign: right',
       '    statsFooterCounts: true',
       '    statsFooterSpeed: true',
-      '    statsFooterCost: false',
       '    statsFooterTokenFormat: units',
     ],
     async assert({ page, session }) {

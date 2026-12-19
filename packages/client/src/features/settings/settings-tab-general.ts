@@ -172,7 +172,7 @@ export function createSettingsGeneralTab(): SettingsTab {
     label: () => copy('tabGeneral'),
     groups: () => [
       { id: 'general', label: () => copy('groupGeneral'), rows },
-      { id: 'billing', label: () => copy('groupBilling') },
+      { id: 'usage', label: () => copy('groupUsage') },
     ],
   }
 }

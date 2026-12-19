@@ -337,7 +337,7 @@ body[data-dsh-claude-style] .dsh-claude-scheme-foot-gap {
 }
 
 /* The foot's buttons are the settings button plate at the card's smaller type. */
-body[data-dsh-claude-style] :is(.dsh-claude-scheme-button, .dsh-claude-billing-row-button) {
+body[data-dsh-claude-style] .dsh-claude-scheme-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;

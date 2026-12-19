@@ -4,28 +4,22 @@ import { requestFrame } from '@dsh-claude-style/engine/frame'
 import type { RepositionReason } from '@dsh-claude-style/engine/scheduler'
 import { sessionProjectionFaces } from '../../shared/session-projections'
 import { hostChatSeat } from '../../core/i18n'
-import { prefsFromForm, readPrefs, subscribePrefs } from '../../core/prefs'
+import { readPrefs, subscribePrefs } from '../../core/prefs'
 import { peerPresent } from '../../shared/peer-plugin'
-import { BILLING_OFF, CONTEXT_DISPLAY_PIE, STATS_POSITION_OFF } from '../../constants'
+import { CONTEXT_DISPLAY_PIE, STATS_POSITION_OFF } from '../../constants'
 import { createContextStatsBinding } from './stats-binding'
 import { createInlineStats } from './inline-stats'
 import { createStatsBlock } from './stats-block'
 import { createStatsCount } from './stats-count'
 import { createStreamEstimate } from './stream-estimate'
-import { adoptBillingRows, billingRows, createSessionCost, loadPrices, priceDocument, priceGeneration } from './session-cost'
-import { noteUnpricedModel } from './billing-editor'
 import { fallbackPieRest, paintContextPie, readPieRest, releaseContextPie } from './context-meter-pie'
 import { CONTEXT_STATS_ATTR, CONTEXT_PANEL_ATTR, clearStrayContextNodes, contextMeters, contextPanel, findContextMeter, markContextMeter, meterOccupancy, releaseCardWatch, releaseDialogWatch } from './stats-panel'
 import { contextRampKey, isContextDarkTheme, writeContextRamp } from './context-ramp'
-import { priceFor, priceModelId, priceTierAt } from '@dsh-claude-style/contracts/prices'
-import { platformBilledProvider } from '../../shared/account-balance'
-import { overlayBilling } from '@dsh-claude-style/contracts/billing-table'
-import type { Currency } from '@dsh-claude-style/contracts/prices'
 import type { HostContext, HostText } from '@dsh-claude-style/engine/host'
 import type { HostContextPressureProjection, HostSessionStatsProjection, HostSnapshotSource, HostTokenUsageProjection } from '@dsh-claude-style/contracts/services'
 import type { StatsReading } from './stats-count'
 import type { PieRest } from './context-meter-pie'
-import type { SessionCostReading, SessionFigures } from '../../shared/session-projections'
+import type { SessionFigures } from '../../shared/session-projections'
 
 /** The ring the composer row carries, as the statistics read it (meter-ring.ts). */
 export interface MeterRingFace {
@@ -50,8 +44,8 @@ function pressureOccupancy(pressure: HostContextPressureProjection | null) {
  * under the card, never by opening host dialogs. The stream estimate covers text
  * not yet settled; stats-format mirrors host wording.
  */
-export function createSessionStats(ctx: HostContext, ring: () => MeterRingFace | null, provider: () => string | null = () => null, schedulePass: () => void = () => {}) {
-  /** The projections the reading follows: the figures, the route the cost prices at, and the meter's share. */
+export function createSessionStats(ctx: HostContext, ring: () => MeterRingFace | null, schedulePass: () => void = () => {}) {
+  /** The projections the reading follows: the figures, the route the estimate binds to, and the meter's share. */
   const STATS_KEYS = ['sessionStats', 'tokenUsage', 'modelSelection', 'contextPressure']
 
   /** Hold across a session switch, then drop stale figures if no reading arrives. */
@@ -73,9 +67,6 @@ export function createSessionStats(ctx: HostContext, ring: () => MeterRingFace |
   const estimate = createStreamEstimate(scheduleNumbers)
   estimate.watch()
 
-  /** The settled cost the host priced, and the table the estimate ticks by. */
-  const cost = createSessionCost()
-
   /** The session's route from the host's model-selection projection. */
   interface ModelSelection {
     next?: { model?: string }
@@ -87,23 +78,6 @@ export function createSessionStats(ctx: HostContext, ring: () => MeterRingFace |
     return hostChatSeat(ctx)
   }
 
-  /** Which official price table the reader chose, or null when billing is off. */
-  function currency(): Currency | null {
-    const choice = readPrefs().billingCurrency
-    return choice === BILLING_OFF ? null : choice
-  }
-
-  /**
-   * Whether the billing choice is the reader's own yet: the settings form answers
-   * after the page's first pass, and until it does the default says CNY, so the
-   * first ask waits for the form's own pass. A host that never binds the form
-   * loses nothing — after a short wait the default is the only answer there is.
-   */
-  const billingSettledAt = Date.now() + 2000
-  function billingChosen(): boolean {
-    return prefsFromForm() || Date.now() >= billingSettledAt
-  }
-
   /** One projection's current whole value, with no stream estimate added. */
   function faceValue<Value>(key: string): Value | undefined {
     const face = watch === null ? undefined : watch.faces[key]
@@ -111,41 +85,7 @@ export function createSessionStats(ctx: HostContext, ring: () => MeterRingFace |
     return face.getSnapshot() as Value | undefined
   }
 
-  /**
-   * What the session has cost so far, in micro units, and whether the figure is
-   * still being fetched: the host's settled total plus the tokens the streaming
-   * answer has grown by, priced at the output rate in force now. `pending` is
-   * true only while something is still coming (the host's answer or the price
-   * table), so the segment can hold its width; a route nothing prices answers
-   * null with `pending` false.
-   */
-  function costOfReading(usage: HostTokenUsageProjection | null, grown: number, currency: Currency, selection: ModelSelection | undefined): { cost: number | null, pending: boolean } {
-    const answered = cost.value()
-    if (answered === null) return { cost: null, pending: true }
-    if (usage === null) return { cost: null, pending: false }
-    // The host names the route the last settlement was billed at; the
-    // selection projection is the fallback for a session that has not settled
-    // yet, and it is not always served.
-    const model = answered.model ?? selection?.lastUsed?.model ?? selection?.next?.model
-    const document = priceDocument()
-    if (document === null) return { cost: null, pending: true }
-    if (model === null || model === undefined) return { cost: null, pending: false }
-    const price = priceFor(document, model, currency)
-    // The reader's own rows answer over the table for the answer still coming
-    // (billing-table.ts), in the currency they were written in.
-    const table = price === undefined ? undefined : priceTierAt(price, Date.now(), document.schedule)
-    const tier = readPrefs().billingCurrency === currency ? overlayBilling(billingRows(), model, table) : table
-    if (tier === undefined) {
-      // A route neither the tables nor the reader's rows answer: offered to the
-      // custom table's editor as a row to fill (billing-editor.ts).
-      noteUnpricedModel(model)
-      return { cost: null, pending: false }
-    }
-    const settled = currency === 'CNY' ? answered.cny : answered.usd
-    return { cost: settled + grown * tier.output, pending: false }
-  }
-
-  /** The whole reading, with the stream's estimate on both the usage and the cost. */
+  /** The whole reading, with the stream's estimate on the usage. */
   function readReading(): StatsReading {
     const stats = faceValue<HostSessionStatsProjection>('sessionStats') ?? null
     const raw = faceValue<HostTokenUsageProjection>('tokenUsage') ?? null
@@ -160,13 +100,10 @@ export function createSessionStats(ctx: HostContext, ring: () => MeterRingFace |
       grown = estimate.tokens(model)
       if (grown > 0) usage = { ...raw, outputTokens: Math.round(raw.outputTokens + grown) }
     }
-    const billing = currency()
-    syncBillingRows()
-    const priced = billing === null ? { cost: null, pending: false } : costOfReading(usage, grown, billing, selection)
-    return { stats, usage, cost: priced.cost, billing: billing !== null, costPending: priced.pending }
+    return { stats, usage }
   }
 
-  /** One reading per pass, so the block and the line price the same frame the same way. */
+  /** One reading per pass, so the block and the line read the same frame the same way. */
   let readingMemo: StatsReading | null = null
   function reading(): StatsReading {
     readingMemo ??= readReading()
@@ -191,12 +128,12 @@ export function createSessionStats(ctx: HostContext, ring: () => MeterRingFace |
    * between them instead of one landing while the other glides.
    */
   const figuresCount = createStatsCount((counting) => {
-    liveFigures = { sessionId: watch?.sessionId ?? '', stats: counting.stats, usage: counting.usage, cost: counting.cost, currency: currency() }
+    liveFigures = { sessionId: watch?.sessionId ?? '', stats: counting.stats, usage: counting.usage }
     for (const listener of figureListeners) listener()
   })
 
-  const block = createStatsBlock(reading, chatText, currency)
-  const inline = createInlineStats(reading, chatText, currency)
+  const block = createStatsBlock(reading, chatText)
+  const inline = createInlineStats(reading, chatText)
   const binding = createContextStatsBinding(() => ring()?.root() ?? null)
   /**
    * A session switch is one broadcast (D91): what the old transcript's meter,
@@ -204,17 +141,6 @@ export function createSessionStats(ctx: HostContext, ring: () => MeterRingFace |
    * rather than at the next binding pass.
    */
   const stopSessionWatch = observeSession(() => { binding.onSessionSwitch() })
-
-  /**
-   * A settled total landed, so the figures on screen were priced from the
-   * previous one: read again and rewrite both surfaces — the count is the same,
-   * so the new figure travels from where the old one stands (stats-count.ts).
-   */
-  const offCost = cost.onChange(() => {
-    // Cost asks already have their own 1500ms throttle; a settled answer writes
-    // immediately, while the streaming projection and text sources coalesce.
-    renderNumbers()
-  })
 
   /**
    * A preference the figures read arrives through the settings form, not through
@@ -247,8 +173,6 @@ export function createSessionStats(ctx: HostContext, ring: () => MeterRingFace |
     // The estimate belongs to the session it was read from; the next counts its
     // own text from a fresh baseline (stream-estimate.ts).
     estimate.reset()
-    // The settled cost belongs to the session it was read from.
-    cost.follow('')
     // So does the occupancy the last real sample answered.
     sampledOccupancy = null
     readingMemo = null
@@ -291,7 +215,7 @@ export function createSessionStats(ctx: HostContext, ring: () => MeterRingFace |
       renderNumbers()
     },
   }
-  /** Projection, price and settlement callbacks share one write in the next frame. */
+  /** Projection callbacks share one write in the next frame. */
   function scheduleNumbers() {
     if (numbersStopped || cancelNumbers !== null) return
     cancelNumbers = requestFrame(numbersFrame)
@@ -325,54 +249,11 @@ export function createSessionStats(ctx: HostContext, ring: () => MeterRingFace |
   }
 
   /**
-   * Whether the route in force bills at the platform's own list: the document's
-   * official table holds every model the platform sells, and a catalogue-only
-   * model is billed by the vendor behind it instead.
-   */
-  function officialRoute(): boolean {
-    // A route billed at the platform's own list, by its provider as well as by
-    // its model: a reader who runs a vendored model id through another provider
-    // settles that provider's bill, and the platform's balance does not move
-    // (features/mascot/mascot-bubble.ts reads this to hold the balance still).
-    if (!platformBilledProvider(provider())) return false
-    const selection = faceValue<ModelSelection>('modelSelection')
-    const model = cost.value()?.model ?? selection?.lastUsed?.model ?? selection?.next?.model ?? null
-    const document = priceDocument()
-    return model !== null && model !== undefined && document !== null && priceModelId(document, model) !== null
-  }
-
-  /**
-   * The shown session's cost as the two surfaces print it, or null with no
-   * session or billing off; `cost` is null while pending or unpriced.
-   */
-  function sessionCost(): SessionCostReading | null {
-    const billing = currency()
-    if (watch === null || billing === null) return null
-    const read = reading()
-    return { sessionId: watch.sessionId, cost: read.cost, currency: billing, pending: read.costPending, official: officialRoute() }
-  }
-
-  /**
    * A projection frame landed: both surfaces are the skin's own nodes, so they
    * are rewritten here rather than through a pass.
    */
   function onStatsFrame() {
-    // A settlement is what moves the settled cost. The ask is throttled like a
-    // pass's own: several projections can change on one settlement, and with
-    // billing off there is nothing to ask for.
-    if (billingChosen() && currency() !== null) cost.ask(Date.now())
     scheduleNumbers()
-  }
-
-  /**
-   * Hand the reader's own price rows to the cost ask (billing-table.ts): the rows
-   * are the page's preferences in the currency they were written in, and an edit
-   * re-prices the sessions already asked about.
-   */
-  function syncBillingRows() {
-    const choice = readPrefs().billingCurrency
-    const currencyCode = choice === BILLING_OFF ? null : choice
-    if (adoptBillingRows(readPrefs().billingTable, currencyCode) && currencyCode !== null) cost.ask(Date.now(), true)
   }
 
   /**
@@ -421,21 +302,6 @@ export function createSessionStats(ctx: HostContext, ring: () => MeterRingFace |
    */
   function syncNumbers() {
     syncWatch()
-    cost.follow(watch?.sessionId ?? '')
-    // With billing off nothing is priced and nothing is asked: the price table,
-    // the session's total and the host route behind it stay untouched.
-    if (billingChosen() && currency() !== null) {
-      // A table arriving after the first pass re-prices everything: the host
-      // clears its totals on the swap, so the settled figure is asked for again.
-      // The pass never waits on the fetch — this frame draws from what is in hand.
-      const before = priceGeneration()
-      void loadPrices(Date.now()).then(() => {
-        if (priceGeneration() === before) return
-        cost.ask(Date.now(), true)
-        scheduleNumbers()
-      })
-      cost.ask(Date.now())
-    }
     // Every composer card draws its own meter: a sub-agent's docked conversation
     // stands beside the main one, and each card's meter opens its own panel.
     const meters = contextMeters()
@@ -520,11 +386,8 @@ export function createSessionStats(ctx: HostContext, ring: () => MeterRingFace |
     close() {
       binding.close()
     },
-    sessionCost,
     figures,
     /** Be told whenever the figures are written again; the return stops it. */
-    onSessionCost: listenFigures,
-    /** The same word, for the face that prints the figures rather than the cost alone. */
     onFigures: listenFigures,
     /**
      * The viewport moved under the panel: the host re-places it from its anchor,
@@ -550,9 +413,7 @@ export function createSessionStats(ctx: HostContext, ring: () => MeterRingFace |
       meterTextStop = null
       meterTextWatched = null
       releaseWatch()
-      offCost()
       offPrefs()
-      cost.stop()
       figureListeners.clear()
       // The structure bus behind the estimate's call rows goes with the rest.
       estimate.stop()

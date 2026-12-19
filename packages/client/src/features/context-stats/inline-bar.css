@@ -80,7 +80,7 @@ body[data-dsh-claude-style] .dsh-claude-context-stats-value {
   font-variant-numeric: tabular-nums;
 }
 
-/* Roomier rungs swap the folded total for both directions: cost leads and cache closes. */
+/* Roomier rungs swap the folded total for both directions: directions lead and cache closes. */
 body[data-dsh-claude-style] .dsh-claude-inline-stats:is([data-dsh-claude-footer-detail="directions"], [data-dsh-claude-footer-detail="full"]) > .dsh-claude-inline-input-segment {
   order: 1;
 }

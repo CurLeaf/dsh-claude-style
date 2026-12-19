@@ -430,7 +430,7 @@ body[data-dsh-claude-style] :is(.dsh-claude-settings-row:not(.dsh-claude-setting
   opacity: 0.5;
 }
 
-body[data-dsh-claude-style] :is(.dsh-claude-settings-row-note, .dsh-claude-stats-bar-hint) {
+body[data-dsh-claude-style] .dsh-claude-settings-row-note {
   display: block;
   margin-top: 2px;
   color: var(--dsw-alias-state-business-primary);
@@ -516,7 +516,7 @@ body[data-dsh-claude-style] .dsh-claude-settings-switch[data-moved]:not([data-on
 /* The row's three bordered controls — the username input, the quick-provider
    trigger and the custom brand rows' buttons — share one plate; each rule
    below adds only its own sizing and cursor. */
-body[data-dsh-claude-style] :is(.dsh-claude-settings-input, .dsh-claude-settings-picker, .dsh-claude-settings-button, .dsh-claude-billing-row-button, .dsh-claude-context-ramp-remove) {
+body[data-dsh-claude-style] :is(.dsh-claude-settings-input, .dsh-claude-settings-picker, .dsh-claude-settings-button, .dsh-claude-context-ramp-remove) {
   box-sizing: border-box;
   border: 1px solid var(--dsw-alias-border-l1);
   border-radius: 8px;
@@ -564,12 +564,12 @@ body[data-dsh-claude-style] .dsh-claude-settings-picker[aria-expanded="true"] {
 
 /* The custom brand rows' buttons (settings-brand.ts) are plates of the same
    family as the input and the picker trigger, sized to their label. */
-body[data-dsh-claude-style] :is(.dsh-claude-settings-button, .dsh-claude-billing-row-button, .dsh-claude-context-ramp-remove) {
+body[data-dsh-claude-style] :is(.dsh-claude-settings-button, .dsh-claude-context-ramp-remove) {
   flex: none;
   white-space: nowrap;
   cursor: pointer;
 }
-body[data-dsh-claude-style] :is(.dsh-claude-settings-button, .dsh-claude-billing-row-button, .dsh-claude-context-ramp-remove):hover:not(:disabled) {
+body[data-dsh-claude-style] :is(.dsh-claude-settings-button, .dsh-claude-context-ramp-remove):hover:not(:disabled) {
   border-color: var(--dsw-alias-border-l2);
 }
 

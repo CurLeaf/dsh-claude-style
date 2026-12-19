@@ -1,6 +1,6 @@
 import { SESSION_STATS_ATTR } from '../../constants'
 import { createSessionStats } from './session-stats'
-import type { SessionCostReading, SessionFigures } from '../../shared/session-projections'
+import type { SessionFigures } from '../../shared/session-projections'
 import type { HostContext } from '@dsh-claude-style/engine/host'
 import type { CloseReason, FeatureHandle } from '@dsh-claude-style/engine/scheduler'
 import type { FeatureUi } from '../../core/feature'
@@ -8,11 +8,11 @@ import type manifest from './context-stats.manifest'
 
 /**
  * The statistics as another feature reads them: the shown session's figures with
- * the streaming answer's estimate in them, its cost, and word of each rewrite.
+ * the streaming answer's estimate in them, and word of each rewrite. Session
+ * cost and its price tables are gone; whole-machine usage and quotas live in
+ * dsh-usage-board's Magpie section.
  */
 export interface ContextStatsHandle extends FeatureHandle {
-  sessionCost(): SessionCostReading | null
-  onSessionCost(listener: () => void): () => void
   /** The figures the composer's line prints, for a second face of the same session (D118). */
   figures(): SessionFigures | null
   onFigures(listener: () => void): () => void
@@ -33,11 +33,7 @@ export function install(ctx: HostContext, ui: FeatureUi<typeof manifest>) {
   // installed before this one): its reading and the face the panel opens from
   // both cross over, and it stands down with this feature's switch.
   const ring = () => (typeof ui.meterRing?.root === 'function' ? ui.meterRing : null)
-  // The model feature names the route the shown session takes; the statistics
-  // price the platform's own billing and leave a provider that settles
-  // elsewhere out of the account's balance (features/context-stats/session-stats.ts).
-  const provider = () => (typeof ui.model?.provider === 'function' ? ui.model.provider() : null)
-  const stats = createSessionStats(ctx, ring, provider, () => ui.schedule?.())
+  const stats = createSessionStats(ctx, ring, () => ui.schedule?.())
 
   ui.contextStats = {
     measure: stats.measure,
@@ -58,8 +54,6 @@ export function install(ctx: HostContext, ui: FeatureUi<typeof manifest>) {
     close(reason?: CloseReason) {
       if (reason === 'composer') stats.close()
     },
-    sessionCost: stats.sessionCost,
-    onSessionCost: stats.onSessionCost,
     figures: stats.figures,
     onFigures: stats.onFigures,
   }

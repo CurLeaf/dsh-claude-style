@@ -4,8 +4,6 @@ import { buildElement, setAttributeIfChanged, writeTextInPlace } from '@dsh-clau
 import { formatCompactTokens, formatUnitTokens } from '../../shared/format'
 import { CACHE_HIT_STOPS, rampPosition, writeRamp } from './stats-ramp'
 import { sessionStatsCacheHit, sessionStatsDuration, sessionStatsGrouped, sessionStatsSpeed, sessionStatsTokenCount } from '../../shared/stats-format'
-import { formatMoneyMicro, CURRENCY_CNY, CURRENCY_SYMBOL } from '@dsh-claude-style/contracts/prices'
-import type { Currency } from '@dsh-claude-style/contracts/prices'
 import type { HostSessionStatsProjection, HostTokenUsageProjection } from '@dsh-claude-style/contracts/services'
 import type { HostText } from '@dsh-claude-style/engine/host'
 
@@ -38,7 +36,6 @@ export interface Line {
   ttft: Segment
   input: Segment
   output: Segment
-  cost: Segment
   total: Segment
   cache: Segment
   cell: {
@@ -53,7 +50,6 @@ export interface Line {
     inputTail: Text
     output: HTMLElement
     outputTail: Text
-    cost: HTMLElement
     total: HTMLElement
     totalTail: Text
     cacheHead: HTMLElement
@@ -154,10 +150,6 @@ export function buildLine(): Line {
   const outputFigure = figure('dsh-claude-inline-output')
   output.wrap.appendChild(outputFigure.wrap)
 
-  const cost = segment()
-  const costFigure = quietFigure(buildElement('span', 'dsh-claude-inline-cost'))
-  cost.wrap.appendChild(costFigure)
-
   const total = segment()
   const totalFigure = figure('dsh-claude-inline-total')
   total.wrap.appendChild(totalFigure.wrap)
@@ -176,7 +168,6 @@ export function buildLine(): Line {
     ttft,
     input,
     output,
-    cost,
     total,
     cache,
     cell: {
@@ -191,7 +182,6 @@ export function buildLine(): Line {
       inputTail: inputFigure.tail,
       output: outputFigure.group,
       outputTail: outputFigure.tail,
-      cost: costFigure,
       total: totalFigure.group,
       totalTail: totalFigure.tail,
       cacheHead,
@@ -203,7 +193,7 @@ export function buildLine(): Line {
 
 /**
  * Write the enabled session figures onto `shown` at detail rung `detail` (D118):
- * both placements (`footer` and `inline`) share the six figure switches and
+ * both placements (`footer` and `inline`) share the figure switches and
  * the token unit choice.
  */
 export function writeLine(
@@ -212,10 +202,6 @@ export function writeLine(
   chat: HostText,
   stats: HostSessionStatsProjection | null,
   usage: HostTokenUsageProjection | null,
-  cost: number | null,
-  billing: boolean,
-  costPending: boolean,
-  currency: Currency | null,
 ) {
   const counts = stats === null ? null : templateParts(chat, 'stats.counts', ['turns', 'steps'])
   const speedParts = templateParts(chat, 'message.tokensPerSecond', ['tps'])
@@ -240,7 +226,6 @@ export function writeLine(
   show(shown.ttft, prefs.statsFooterTtft && hasTtft)
   show(shown.input, prefs.statsFooterTotal && directions && hasInput)
   show(shown.output, prefs.statsFooterTotal && directions && hasOutput)
-  show(shown.cost, prefs.statsFooterCost && billing && hasTokens && (cost !== null || costPending))
   show(shown.total, prefs.statsFooterTotal && !directions && hasTokens)
   show(shown.cache, prefs.statsFooterCache && hasCache)
   // Only the roomiest own-line rung carries the leading label before the cache percentage.
@@ -269,12 +254,6 @@ export function writeLine(
     writeText(shown.cell.outputTail, tokenParts[1] ?? '')
     writeTextInPlace(shown.cell.total, totalTokensValue(total, detail, units, chat))
     writeText(shown.cell.totalTail, tokenParts[1] ?? '')
-    if (billing && (cost !== null || costPending)) {
-      const cur = currency ?? CURRENCY_CNY
-      const known = cost !== null && cost > 0
-      writeTextInPlace(shown.cell.cost, known ? formatMoneyMicro(cost, cur) : `${CURRENCY_SYMBOL[cur]}\u2014`)
-      shown.cell.cost.toggleAttribute('data-pending', !known)
-    }
     writeLabel(shown.cell.cacheHead, cacheParts[0] ?? '')
     if (hit !== null) writeTextInPlace(shown.cell.cache, hit)
     writeLabel(shown.cell.cacheTail, cacheParts[1] ?? '')

@@ -20,7 +20,7 @@ body[data-dsh-claude-style] .dsh-claude-palette-card-actions {
 }
 
 /* The smallest type, for card tags, record limits and table hints. */
-body[data-dsh-claude-style] :is(.dsh-claude-palette-card-tag, .dsh-claude-preview-card-tag, .dsh-claude-typeface-summary, .dsh-claude-typeface-section-title, .dsh-claude-typeface-group-label, .dsh-claude-scheme-limit, .dsh-claude-billing-units, .dsh-claude-billing-row-head, .dsh-claude-billing-limit, .dsh-claude-billing-hint) {
+body[data-dsh-claude-style] :is(.dsh-claude-palette-card-tag, .dsh-claude-preview-card-tag, .dsh-claude-typeface-summary, .dsh-claude-typeface-section-title, .dsh-claude-typeface-group-label, .dsh-claude-scheme-limit) {
   color: var(--dsw-alias-label-tertiary);
   font-size: calc(11px * var(--dsh-claude-interface-font-scale, 1));
   line-height: 16px;
@@ -88,7 +88,7 @@ body[data-dsh-claude-style] .dsh-claude-scheme-rail {
   background: color-mix(in srgb, var(--dsw-alias-label-primary) 3%, transparent);
 }
 
-body[data-dsh-claude-style] :is(.dsh-claude-scheme-rail-title, .dsh-claude-billing-title) {
+body[data-dsh-claude-style] .dsh-claude-scheme-rail-title {
   margin: 0;
   font-family: var(--dsw-font-family);
   font-size: calc(15px * var(--dsh-claude-interface-font-scale, 1));
@@ -221,4 +221,3 @@ body[data-dsh-claude-style] .dsh-claude-scheme-rail-foot {
   gap: 4px;
   padding: 10px 10px 0;
 }
-

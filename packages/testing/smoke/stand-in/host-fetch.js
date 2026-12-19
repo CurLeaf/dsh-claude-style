@@ -2,12 +2,9 @@
  * The identity route and the OS-user probe, answered inside the page: the probe
  * for every case, and the studio case's usage answer. Two different names — the
  * custom nickname Tester and the account's Ada — make the fallback order
- * observable. The two
- * price routes answer only for a spec that holds `window.__costFixture`: every
- * other case leaves them to the real fetch, which is what makes the cost
- * segment stand as a dash there. The sound route answers the settings page's
- * level row, which sounds each pick as it is pressed: the asks are recorded so
- * a case can read what a press asked for.
+ * observable. The sound route answers the settings page's level row, which
+ * sounds each pick as it is pressed: the asks are recorded so a case can read
+ * what a press asked for.
  */
 (function () {
   var host = window.__dshSmokeHost
@@ -110,27 +107,6 @@
           },
         ],
       }))
-    }
-    // The cost fixture: a spec sets `window.__costFixture` with its own price
-    // document and holds every session answer until it releases one, so the
-    // switch it drives happens while an ask is in flight. The readings it
-    // releases are the spec's to choose, which is how one page can answer an
-    // old session's total after the reader has left it.
-    if (url === '/@qzsy/dsh-claude-style/prices' || url.indexOf('/@qzsy/dsh-claude-style/session-cost') === 0) {
-      var cost = window.__costFixture
-      if (cost === undefined || cost === null) return realFetch.apply(window, arguments)
-      var reading = { url: url, id: new URL(url, window.location.origin).searchParams.get('id') }
-      ;(window.__costRequests = window.__costRequests || []).push(reading)
-      if (url === '/@qzsy/dsh-claude-style/prices') {
-        return Promise.resolve(jsonResponse({ ok: true, document: cost.prices, fetchedAt: new Date().toISOString() }))
-      }
-      if (cost.hold !== true) return Promise.resolve(jsonResponse({ ok: true, value: cost.value }))
-      return new Promise(function (resolve) {
-        ;(window.__costReleasers = window.__costReleasers || []).push(function (value) {
-          reading.released = true
-          resolve(jsonResponse({ ok: true, value: value }))
-        })
-      })
     }
     if (url === '/@qzsy/dsh-claude-style/sound' && CASE === 'settings') {
       // The page is a loopback page, so the player asks here before it falls back

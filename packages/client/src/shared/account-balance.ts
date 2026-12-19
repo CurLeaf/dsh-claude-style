@@ -21,7 +21,7 @@ export function accountClient(ctx: HostContext): HostAccountClient {
   }
 }
 
-/** One currency's whole balance, topped-up and gifted together, in micro units as the price figures are. */
+/** One currency's whole balance, topped-up and gifted together, in micro units. */
 export interface BalanceTotal {
   currency: HostWallet['currency']
   micro: number
@@ -40,7 +40,7 @@ export type AccountBalance =
 /**
  * The wallets summed per currency, in the order their currencies first
  * appear. The platform writes each amount as a decimal string with up to
- * sixteen places; micro units are where formatMoneyMicro reads amounts.
+ * sixteen places; micro units keep the fractional part before it is printed.
  */
 function totalsOf(wallets: readonly HostWallet[]): BalanceTotal[] {
   const totals = new Map<HostWallet['currency'], number>()

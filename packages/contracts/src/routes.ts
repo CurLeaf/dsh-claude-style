@@ -76,12 +76,6 @@ export const APPEARANCE_OVERLAY_PATH = `${ROUTE_PREFIX}/appearance-overlays`
 /** `GET` returns the cached peak-rate catalog; `POST` refreshes it from the host-known source. */
 export const PEAKRATE_PATH = `${ROUTE_PREFIX}/peakrate`
 
-/** `GET` returns the price snapshot; `POST` refreshes it from the repository. */
-export const PRICES_PATH = `${ROUTE_PREFIX}/prices`
-
-/** `?id=` selects the session; the host prices its settlements without another plugin. */
-export const SESSION_COST_PATH = `${ROUTE_PREFIX}/session-cost`
-
 /** Serves whitelisted font files; optional faces are declared only after WEBFONTS_PATH reports them. */
 export const FONT_FILES_PATH = `${ROUTE_PREFIX}/fonts/`
 

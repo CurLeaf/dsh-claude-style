@@ -220,7 +220,7 @@
       column.appendChild(dock)
       // The figures the reader asked for: 2 turns and 374 steps, 279 tok/s, a
       // prompt of 777,345,457 tokens read 99% from cache, and 7,345,457 written back.
-      window.__pushForm({ statsFooterCounts: true, statsFooterSpeed: true, statsFooterCost: false })
+      window.__pushForm({ statsFooterCounts: true, statsFooterSpeed: true })
       window.__pushStats('sessionStats', { turns: 2, steps: 374, decodeMs: 2000, decodeTokens: 558 })
       window.__pushStats('tokenUsage', { uncachedInputTokens: 6345457, cacheReadTokens: 771000000, cacheWriteTokens: 0, outputTokens: 7345457 })
       await sleep(400)

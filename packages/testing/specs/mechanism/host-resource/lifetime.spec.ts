@@ -2,13 +2,13 @@
  * Host JSON request ownership across reset, asynchronous adoption and failures.
  * @capability host-resource
  * @features brand, home, peakrate, context-stats
- * @risk An old answer replaces current images or costs, releases a newer pending request, or hides a programming error as unavailable data.
+ * @risk An old answer replaces current images, releases a newer pending request, or hides a programming error as unavailable data.
  */
 import { expect, test } from 'vitest'
 import { createHostRequest, createHostResource } from '@dsh-claude-style/engine/resource'
 
 // Served by the spec server: the browser performs the real JSON fetch.
-const route = '/packages/host/data/prices.json'
+const route = '/packages/host/data/peakrate-catalog.json'
 function deferred<T>() {
   let resolve!: (value: T) => void
   const promise = new Promise<T>(settle => { resolve = settle })

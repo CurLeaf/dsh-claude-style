@@ -72,7 +72,7 @@
   if (host.CASE === 'model-meter') {
     groups.push({ id: 'ocg', name: 'Gateway', models: [{ id: 'deepseek-flash', name: 'Gateway Flash' }] })
   }
-  // The statistics page prices one model through either the platform or a gateway.
+  // The statistics page names one model through either the platform or a gateway.
   if (host.CASE === 'stats-inline') {
     groups = ['deepseek-official', 'deepseek-account', 'gateway'].map(function (provider) {
       return { id: provider, name: provider, models: [{ id: 'smoke-model', name: 'Statistics model' }] }

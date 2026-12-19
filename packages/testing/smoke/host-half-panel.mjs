@@ -3,8 +3,8 @@
  * answer folded from a session's log and projections, and the fence and id
  * checks every read of the user's own session runs (D75, D118).
  */
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { rmSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { runsPath } from '../../../scripts/shared/debug-paths.mjs'
 import { ROOT } from './shared.mjs'
 import { check } from './shared.mjs'
@@ -120,25 +120,16 @@ async function hostPanel({ mod, fakeHost, request, browser, crossSite, scratchHo
     JSON.stringify(agentlessBody ?? agentlessCompact))
   await hostPanelRound({ mod, fakeHost, request, browser, scratchHome })
 
-  // Live session-cost and session-panel skip redundant full reads while live.seq is unchanged or tail-readable.
+  // Live session-panel skips redundant full reads while live.seq is unchanged.
   {
-    // The lane owns its home: the shared scratch home is wiped by later sections,
-    // and a price cache written there would not survive to the first ask.
+    // The lane owns its home: the shared scratch home is wiped by later sections.
     const liveHome = runsPath(ROOT, 'smoke', 'panel-live-home')
     rmSync(liveHome, { recursive: true, force: true })
-    // The warm-cache lane judges incremental folds, so it starts from the table
-    // this build ships, held as a fresh cache: no fetch runs mid-lane, and a
-    // table arriving mid-lane would re-price every fold with a full read by design.
-    const shippedPrices = JSON.parse(readFileSync(new URL('../../../lib/prices.json', import.meta.url), 'utf8'))
-    const priceCacheDir = join(liveHome, 'cache', '@qzsy/dsh-claude-style')
-    mkdirSync(priceCacheDir, { recursive: true })
-    writeFileSync(join(priceCacheDir, 'prices.json'), JSON.stringify({ fetchedAt: Date.now(), document: shippedPrices }))
     const liveEvents = [
       { seq: 0, type: 'session/start', time: 1_700_000_000_000, data: { header: { cwd: '/panel/live' } } },
       { seq: 1, type: 'assistant/message', time: 1_700_000_000_100, data: { turn: 1, step: 0, usage: { inputTokens: 1000, outputTokens: 100 }, message: { source: { model: 'kimi-k3' } } } },
     ]
     const reads = []
-    const tails = []
     const liveHost = fakeHost(mod, {
       fenced: true,
       home: liveHome,
@@ -147,7 +138,6 @@ async function hostPanel({ mod, fakeHost, request, browser, crossSite, scratchHo
       events: { 'session-live': liveEvents },
       projections: { 'session-live': { workingDirectory: '/panel/live', sessionStats: { turns: 1, steps: 1 }, tokenUsage: { uncachedInputTokens: 1000, outputTokens: 100 } } },
       reads,
-      tails,
     })
     const firstPanel = await request(liveHost, '/@qzsy/dsh-claude-style/session-panel?id=session-live', 'GET', '', browser)
     const readsAfterCold = reads.length
@@ -157,21 +147,6 @@ async function hostPanel({ mod, fakeHost, request, browser, crossSite, scratchHo
     const secondPanel = await request(liveHost, '/@qzsy/dsh-claude-style/session-panel?id=session-live', 'GET', '', browser)
     check('live session-panel with unchanged seq reuses cached answer past ANSWER_TTL_MS',
       secondPanel.status === 200 && reads.length === readsAfterCold, JSON.stringify({ status: secondPanel.status, readsAfterCold, reads }))
-
-    // The panel carries no cost, so the first cost ask is the one that folds the log.
-    const firstCost = await request(liveHost, '/@qzsy/dsh-claude-style/session-cost?id=session-live', 'GET', '', browser)
-    const readsAfterCostCold = reads.length
-    const secondCost = await request(liveHost, '/@qzsy/dsh-claude-style/session-cost?id=session-live', 'GET', '', browser)
-    liveEvents.push({ seq: 2, type: 'assistant/message', time: 1_700_000_000_200, data: { turn: 2, step: 0, usage: { inputTokens: 1000, outputTokens: 100 }, message: { source: { model: 'kimi-k3' } } } })
-    const thirdCost = await request(liveHost, '/@qzsy/dsh-claude-style/session-cost?id=session-live', 'GET', '', browser)
-    const c1 = JSON.parse(firstCost.body).value
-    const c2 = JSON.parse(secondCost.body).value
-    const c3 = JSON.parse(thirdCost.body).value
-    check('live session-cost reuses warm cache and advances new events incrementally via snapshotEvents',
-      reads.length === readsAfterCostCold
-        && tails.some(([id, from]) => id === 'session-live' && from === 2)
-        && c1 !== null && c2 !== null && c2.usd === c1.usd && c3 !== null && c3.usd === c1.usd * 2,
-      JSON.stringify({ readsAfterCostCold, reads, tails, c1, c2, c3 }))
     liveHost.dispose()
   }
 }

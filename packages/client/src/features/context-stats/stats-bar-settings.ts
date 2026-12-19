@@ -1,6 +1,5 @@
 import * as React from 'react'
 import {
-  BILLING_OFF,
   FOOTER_TOKEN_UNITS,
   STATS_FOOTER_ALIGNS,
   STATS_POSITION_FOOTER,
@@ -33,7 +32,6 @@ import type { SettingsRowView } from '../../core/feature'
 
 type ActiveBarLayout = typeof STATS_POSITION_FOOTER | typeof STATS_POSITION_INLINE
 type MetricPrefKey =
-  | 'statsFooterCost'
   | 'statsFooterTotal'
   | 'statsFooterCache'
   | 'statsFooterSpeed'
@@ -47,7 +45,6 @@ interface MetricSpec {
 }
 
 const METRICS: readonly MetricSpec[] = [
-  { key: 'statsFooterCost', id: 'cost', label: 'statsFooterCostTitle' },
   { key: 'statsFooterTotal', id: 'total', label: 'statsFooterTotalTitle' },
   { key: 'statsFooterCache', id: 'cache', label: 'statsFooterCacheTitle' },
   { key: 'statsFooterSpeed', id: 'speed', label: 'statsFooterSpeedTitle' },
@@ -93,10 +90,6 @@ function sampleFigures(prefs: Prefs, layout: ActiveBarLayout): React.ReactElemen
   }
   if (prefs.statsFooterTtft) {
     pieces.push(React.createElement('span', { key: 'ttft', className: 'dsh-claude-stats-bar-sample-piece' }, 'TTFT 0.8s'))
-  }
-  if (prefs.statsFooterCost && prefs.billingCurrency !== BILLING_OFF) {
-    const cost = prefs.billingCurrency === 'USD' ? '$0.026' : '¥0.18'
-    pieces.push(React.createElement('span', { key: 'cost', className: 'dsh-claude-stats-bar-sample-piece' }, cost))
   }
   if (prefs.statsFooterTotal) {
     const crowdedToolbar = layout === STATS_POSITION_FOOTER && pieces.length >= 2
@@ -242,8 +235,6 @@ export function StatsBarPicker(props: SettingsRowView) {
     )
   })
 
-  const costUnbilled = prefs.statsFooterCost && prefs.billingCurrency === BILLING_OFF
-
   return React.createElement(
     'div',
     { className: 'dsh-claude-stats-bar-config' },
@@ -266,9 +257,6 @@ export function StatsBarPicker(props: SettingsRowView) {
         title: copy('statsMetricsTitle'),
         desc: copy('statsMetricsDesc'),
         className: 'dsh-claude-stats-bar-metrics-field',
-        note: costUnbilled
-          ? React.createElement('span', { className: 'dsh-claude-stats-bar-hint' }, copy('statsCostBillingOffNote'))
-          : null,
       },
       React.createElement(
         'div',

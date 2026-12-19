@@ -63,8 +63,8 @@ export default spec({ page: 'stats-inline' }, ({ test }) => {
     t.expectThat.equal([center.lineInToolbar, center.position], [true, 'static'], 'the statistics take part in the toolbar layout')
     t.expectThat.absent(center.dock.height, 'the toolbar figures leave no blank dock below the compact composer')
     t.expectThat.equal([center.dockMinHeight, center.dockPaddingTop], ['0px', '0px'], 'the toolbar releases the host\'s reserved statistics row and its top pad')
-    t.expectThat.equal(center.segments, 4, 'cost, both token directions and the cache share stand in the toolbar')
-    t.expectThat.equal(center.order[0].startsWith('¥') && center.order[1].startsWith('↑') && center.order[2].startsWith('↓') && center.order[3].endsWith('%'), true, 'the cost leads, the directions follow in order and the cache share closes: ' + JSON.stringify(center.order))
+    t.expectThat.equal(center.segments, 3, 'both token directions and the cache share stand in the toolbar')
+    t.expectThat.equal(center.order[0].startsWith('↑') && center.order[1].startsWith('↓') && center.order[2].endsWith('%'), true, 'the directions lead in order and the cache share closes: ' + JSON.stringify(center.order))
     t.expectThat.equal(center.cacheLabel, 0, 'the cache figure carries its percent sign alone')
     t.expectThat.equal(/tok/.test(center.text) && /%$/.test(center.text), true, 'the token figures say their unit and the cache figure closes with its percent sign')
     t.expectThat.visible(center.ring, 'the ring the skin draws stands in the composer row')
@@ -156,14 +156,14 @@ export default spec({ page: 'stats-inline' }, ({ test }) => {
     }
     t.expectThat.equal([...found.keys()], ['compact', 'exact', 'directions'], 'the footer expands through every step as the card widens')
     const compact = found.get('compact')
-    t.expectThat.equal([compact.mode, compact.segments], ['toolbar', 3], 'the narrowest toolbar keeps the folded total')
-    t.expectThat.equal(compact.order[1].includes('100.1k') && !/[↑↓]/.test(compact.order[1]), true, 'the folded total stays a compact figure with no directions')
+    t.expectThat.equal([compact.mode, compact.segments], ['toolbar', 2], 'the narrowest toolbar keeps the folded total')
+    t.expectThat.equal(compact.order[0].includes('100.1k') && !/[↑↓]/.test(compact.order[0]), true, 'the folded total stays a compact figure with no directions')
     const exact = found.get('exact')
-    t.expectThat.equal([exact.mode, exact.segments], ['toolbar', 3], 'a wider toolbar expands the total without leaving the line')
-    t.expectThat.equal(exact.order[1].includes('100,100 tok') && !/[↑↓]/.test(exact.order[1]), true, 'the total becomes its exact grouped value')
+    t.expectThat.equal([exact.mode, exact.segments], ['toolbar', 2], 'a wider toolbar expands the total without leaving the line')
+    t.expectThat.equal(exact.order[0].includes('100,100 tok') && !/[↑↓]/.test(exact.order[0]), true, 'the total becomes its exact grouped value')
     const directions = found.get('directions')
-    t.expectThat.equal([directions.mode, directions.segments], ['toolbar', 4], 'the widest toolbar gives the total up for both directions')
-    t.expectThat.equal(directions.order[0].startsWith('¥') && directions.order[1].startsWith('↑') && directions.order[2].startsWith('↓') && directions.order[3].endsWith('%'), true, 'the cost leads, the directions follow and the cache share closes: ' + JSON.stringify(directions.order))
+    t.expectThat.equal([directions.mode, directions.segments], ['toolbar', 3], 'the widest toolbar gives the total up for both directions')
+    t.expectThat.equal(directions.order[0].startsWith('↑') && directions.order[1].startsWith('↓') && directions.order[2].endsWith('%'), true, 'the directions lead and the cache share closes: ' + JSON.stringify(directions.order))
   })
 
   test('footer metrics are independently switchable session aggregates', async t => {
@@ -171,7 +171,7 @@ export default spec({ page: 'stats-inline' }, ({ test }) => {
     await t.prefs({
       statsPosition: 'footer', motion: 'reduced',
       statsFooterCounts: true, statsFooterSpeed: true, statsFooterTtft: true, statsFooterCache: false,
-      statsFooterCost: false, statsFooterTotal: false,
+      statsFooterTotal: false,
     })
     const selected = await reading(t)
     t.expectThat.equal(selected.segments, 3, 'turns/steps, output speed and TTFT stand together')
@@ -180,10 +180,10 @@ export default spec({ page: 'stats-inline' }, ({ test }) => {
     t.expectThat.equal(selected.meterHidden, true, 'the host meter stays unpainted behind the ring')
     await t.prefs({
       statsFooterCounts: false, statsFooterSpeed: false, statsFooterTtft: false, statsFooterCache: true,
-      statsFooterCost: true, statsFooterTotal: true,
+      statsFooterTotal: true,
     })
     const restored = await reading(t)
-    t.expectThat.equal(restored.segments >= 3, true, 'the default figures return independently')
+    t.expectThat.equal(restored.segments >= 2, true, 'the default figures return independently')
     t.expectThat.visible(restored.ring, 'the context ring keeps its place')
   })
 

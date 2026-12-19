@@ -16,7 +16,6 @@ async function readStatsBarSettings(t) {
     let toggle = null
     const cards = []
     const chips = []
-    let hint = null
     walk(tree, node => {
       if (node.props?.role === 'switch' && node.props?.['aria-label'] === 'Conversation statistics bar') {
         toggle = node.props['aria-checked']
@@ -45,11 +44,8 @@ async function readStatsBarSettings(t) {
           disabled: Boolean(node.props?.disabled),
         })
       }
-      if (has(node, names.hint)) {
-        hint = textOf(node)
-      }
     })
-    return { toggle, cards, chips, hint }
+    return { toggle, cards, chips }
   }, {
     card: t.surface('stats.settings-card').slice(1),
     layout: t.surface.attribute('stats.settings-layout'),
@@ -59,7 +55,6 @@ async function readStatsBarSettings(t) {
     figures: t.surface('stats.settings-figures').slice(1),
     chip: t.surface('stats.settings-chip').slice(1),
     metric: t.surface.attribute('stats.settings-metric'),
-    hint: t.surface('stats.settings-hint').slice(1),
   })
 }
 
@@ -79,7 +74,7 @@ export default spec({ page: 'settings' }, ({ test }) => {
     await t.prefs({ statsPosition: 'off' })
     const off = await readStatsBarSettings(t)
     t.expectThat.equal(off.toggle, 'false', 'the statistics bar switch starts off')
-    t.expectThat.equal([off.cards.length, off.chips.length, off.hint], [0, 0, null], 'child controls fold away while the switch is off')
+    t.expectThat.equal([off.cards.length, off.chips.length], [0, 0], 'child controls fold away while the switch is off')
 
     await pressStatsBarToggle(t)
     const opened = await readStatsBarSettings(t)
@@ -90,13 +85,12 @@ export default spec({ page: 'settings' }, ({ test }) => {
     t.expectThat.equal(opened.cards[1].seatAlign, null, 'the dedicated-row card leaves the toolbar row clear')
     t.expectThat.equal(opened.cards[1].dockAlign, 'center', 'the dedicated-row card seats the sample in the dock below')
     t.expectThat.equal(opened.chips.map(chip => [chip.metric, chip.pressed]), [
-      ['cost', 'true'],
       ['total', 'true'],
       ['cache', 'true'],
       ['speed', 'false'],
       ['ttft', 'false'],
       ['counts', 'false'],
-    ], 'all six session-aggregate figure chips appear with the three defaults selected')
+    ], 'all five session-aggregate figure chips appear with the two defaults selected')
 
     await t.prefs({
       statsPosition: 'inline',
@@ -104,13 +98,11 @@ export default spec({ page: 'settings' }, ({ test }) => {
       statsFooterTokenFormat: 'digits',
       statsFooterCounts: true,
       statsFooterSpeed: true,
-      billingCurrency: 'off',
     })
     const customized = await readStatsBarSettings(t)
     t.expectThat.equal(customized.cards.map(card => [card.layout, card.pressed]), [['footer', 'false'], ['inline', 'true']], 'the dedicated-row card shows as selected')
     t.expectThat.equal([customized.cards[0].seatAlign, customized.cards[1].dockAlign], ['right', 'right'], 'both preview cards mirror the chosen horizontal position')
     t.expectThat.equal(customized.cards[1].sampleText.includes('12,400') && customized.cards[1].sampleText.includes('68 tok/s'), true, 'live sample figures follow grouped digits and enabled chips: ' + customized.cards[1].sampleText)
-    t.expectThat.equal(typeof customized.hint === 'string' && customized.hint.length > 0, true, 'a billing hint appears while session cost is selected with billing currency off')
 
     await pressStatsBarToggle(t)
     t.expectThat.equal((await readStatsBarSettings(t)).toggle, 'false', 'pressing the switch again folds the configurator away')
@@ -119,17 +111,15 @@ export default spec({ page: 'settings' }, ({ test }) => {
     t.expectThat.equal(remembered.cards.map(card => [card.layout, card.pressed]), [['footer', 'false'], ['inline', 'true']], 'turning back on restores the previously chosen dedicated-row layout')
 
     await t.prefs({
-      statsFooterCost: false,
       statsFooterTotal: false,
       statsFooterCache: true,
       statsFooterSpeed: false,
       statsFooterTtft: false,
       statsFooterCounts: false,
-      billingCurrency: 'CNY',
     })
     const singleChip = await readStatsBarSettings(t)
     const cacheChip = singleChip.chips.find(chip => chip.metric === 'cache')
     const speedChip = singleChip.chips.find(chip => chip.metric === 'speed')
-    t.expectThat.equal([cacheChip?.pressed, cacheChip?.disabled, speedChip?.disabled, singleChip.hint], ['true', true, false, null], 'the last enabled figure chip locks so the bar never empties')
+    t.expectThat.equal([cacheChip?.pressed, cacheChip?.disabled, speedChip?.disabled], ['true', true, false], 'the last enabled figure chip locks so the bar never empties')
   })
 })

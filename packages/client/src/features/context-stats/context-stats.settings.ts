@@ -1,5 +1,4 @@
 import * as React from 'react'
-import { parseBillingTable } from '@dsh-claude-style/contracts/billing-table'
 import {
   CONTEXT_DISPLAY_PIE,
   CONTEXT_DISPLAY_RING,
@@ -13,7 +12,6 @@ import { PreviewCards, SettingsSubField } from '../../shared/preview-cards'
 import { SEGMENT_CLASS } from '../../shared/segment-control'
 import { ClaudeStyleSegmentGroup } from '../../shared/segment-group'
 import { ClaudeStyleSwitch } from '../../shared/settings-switch'
-import { openBillingEditor, unpricedModels } from './billing-editor'
 import {
   ContextMeterSample,
   ContextRampEditor,
@@ -52,7 +50,6 @@ export const controls: SettingsControlsOf<typeof manifest> = {
   'context-display': ContextDisplayPicker,
   'stats-bar-toggle': StatsBarToggle,
   'stats-bar-picker': StatsBarPicker,
-  'billing-table': BillingTableRow,
 }
 
 /** Preview cards isolated from the ramp editor so animated percentage ticks only redraw the two samples. */
@@ -186,34 +183,6 @@ function ContextDisplayPicker(props: SettingsRowView) {
           write({ contextNumbers: next })
         },
       }),
-    ),
-  )
-}
-
-/**
- * The custom price table's settings row: one button opening the editor
- * (billing-editor.ts). The row says how many rows stand and how many models the
- * table could not price, so the reader can tell whether the table needs a row
- * before opening it.
- */
-function BillingTableRow(props: SettingsRowView) {
-  const count = parseBillingTable(props.prefs.billingTable).length
-  const missing = unpricedModels().length
-  const summary = missing === 0
-    ? copy('billingTableCount').replace('{count}', String(count))
-    : copy('billingTableCountMissing').replace('{count}', String(count)).replace('{missing}', String(missing))
-  const open = () => {
-    if (props.disabled) return
-    openBillingEditor(props.prefs.billingTable, props.prefs.billingCurrency, entries => props.write({ billingTable: entries }))
-  }
-  return React.createElement(
-    'span',
-    { className: 'dsh-claude-billing-row-control' },
-    React.createElement('span', { className: 'dsh-claude-billing-row-summary' }, summary),
-    React.createElement(
-      'button',
-      { type: 'button', className: 'dsh-claude-billing-row-button', onClick: open, disabled: props.disabled },
-      copy('billingTableEdit'),
     ),
   )
 }

@@ -1,8 +1,7 @@
 name: Data
 
-# Commit validated snapshots so installs do not scrape upstream. Refresh the
-# catalog before prices because prices use its Chinese public holidays; CI
-# ignores the resulting data-only commits.
+# Commit validated snapshots so installs do not scrape upstream. CI ignores
+# the resulting data-only commits.
 on:
   schedule:
     # Daily, before Beijing's first peak window.
@@ -32,8 +31,6 @@ jobs:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       - name: Refresh the peak rate catalog
         run: node scripts/data/fetch-peakrate-catalog.mjs
-      - name: Refresh the price snapshot
-        run: node scripts/data/fetch-prices.mjs
       - name: Commit a change
         run: |
           if git diff --quiet -- packages/host/data; then
@@ -43,5 +40,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add packages/host/data
-          git commit -m "chore(data): refresh the price and peak rate snapshots"
+          git commit -m "chore(data): refresh the peak rate catalog"
           git push

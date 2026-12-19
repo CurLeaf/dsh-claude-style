@@ -12,7 +12,7 @@
  * the browser half addresses the same names.
  */
 import { PACKAGE_NAME } from '@dsh-claude-style/contracts/package'
-import { DSH_UPDATE_CHECK_PATH, DSH_UPDATE_START_PATH, DSH_UPDATE_STATUS_PATH, MASCOT_PACK_PATH, PEAKRATE_PATH, PRICES_PATH, ROUTE_PREFIX, SESSION_COMPACT_PATH, SESSION_COST_PATH, SESSION_DELETE_PATH, SESSION_PANEL_PATH, SESSION_SEARCH_PATH, SOUND_PATH, USAGE_PATH, USERNAME_PATH, WEBFONTS_PATH } from '@dsh-claude-style/contracts/routes'
+import { DSH_UPDATE_CHECK_PATH, DSH_UPDATE_START_PATH, DSH_UPDATE_STATUS_PATH, MASCOT_PACK_PATH, PEAKRATE_PATH, ROUTE_PREFIX, SESSION_COMPACT_PATH, SESSION_DELETE_PATH, SESSION_PANEL_PATH, SESSION_SEARCH_PATH, SOUND_PATH, USAGE_PATH, USERNAME_PATH, WEBFONTS_PATH } from '@dsh-claude-style/contracts/routes'
 import { OPTIONAL_WEBFONTS } from '@dsh-claude-style/contracts/webfonts'
 import { existsSync, readdirSync, realpathSync, rmSync, statSync } from 'node:fs'
 import { userInfo } from 'node:os'
@@ -27,9 +27,7 @@ import { fenceRefused, methodRefused, readJsonBody, routeFailure, sendJson } fro
 import { clampSoundVolume, isSoundName, playSystemSound, soundCapability } from './sound.js'
 import { createStaticFiles } from '@dsh-claude-style/engine/node/static-files'
 import { createPeakRate } from './peakrate.js'
-import { createPrices } from './prices.js'
 import { QUERY_MAX, createSessionSearch } from './search.js'
-import { billingRowsOf, createSessionCost } from './session-cost.js'
 import { createSessionPanel } from './session-panel.js'
 import { compactSession } from './session-compact.js'
 import { SESSION_ID_RE, sessionDirectoryName } from './session-name.js'
@@ -44,16 +42,6 @@ import { HOME_SESSION_SCOPE_ACTIVE, HOME_SESSION_SCOPE_ALL, HOME_SESSION_SCOPE_W
 
 /** The copy document, built from `packages/client/data/model-descriptions.json` by scripts/build/build.mjs. */
 const COPY_FILE = 'model-descriptions.json'
-
-/** The custom price rows one ask carries: one `b` query parameter per row, plus the currency they are written in. */
-const BILLING_ROWS_MAX = 32
-const BILLING_ROW_MAX = 256
-
-function readBillingRows(query: URLSearchParams) {
-  const currency = query.get('cur')
-  const rows = query.getAll('b').slice(0, BILLING_ROWS_MAX).filter(row => row.length <= BILLING_ROW_MAX)
-  return billingRowsOf(rows, currency === 'CNY' || currency === 'USD' ? currency : null)
-}
 
 /**
  * Read one play request and play its cue. The body is the request's own
@@ -255,17 +243,11 @@ export function registerRoutes(ctx: DshContext, scope: DshScope, config?: HostCo
     const usage = sharedUsage ?? createUsage(ctx)
     const sessionSearch = createSessionSearch(ctx)
     const peakrate = createPeakRate(ctx)
-    const prices = createPrices(ctx)
-    const sessionCost = createSessionCost(ctx, prices)
     const sessionPanel = createSessionPanel(ctx)
     const sessionRewind = new SessionRewind(ctx, config)
     const dshUpdate = createDshUpdate()
     const sessionWatch = watchSessionHandles(ctx)
     scope.effect(() => () => sessionWatch.stop())
-    // The listener is what makes a total O(1) after the first read; the
-    // snapshot loads on the first ask, so a reader who never opens the figures
-    // never reaches the repository.
-    sessionCost.ensure()
     // The panel's answers are folded on demand; the watch only marks a fold
     // stale, so a reader who never opens the panel never builds one.
     sessionPanel.ensure()
@@ -464,30 +446,6 @@ export function registerRoutes(ctx: DshContext, scope: DshScope, config?: HostCo
       sendPayload(res, answer)
     })
 
-    // Read-only apart from the refresh ask; the table is public data, and the
-    // fence keeps every other page from making the host reach the repository.
-    registerGuarded('prices', 'exact', PRICES_PATH, ['GET', 'POST'], (req, res) => {
-      prices.ensure()
-      const answer = req.method === 'POST' ? prices.refresh().then(() => prices.payload()) : Promise.resolve(prices.payload())
-      sendPayload(res, answer)
-    })
-
-    register('session cost', {
-      kind: 'exact',
-      path: SESSION_COST_PATH,
-      handler: (req: DshRequest, res: DshResponse, peer?: DshPeerScope) => {
-        // The answer is the user's own conversation priced, so it runs the same
-        // fence as the usage roll-up and never accepts a path outside one id.
-        const sessionId = guardedSessionId(req, res, peer)
-        if (sessionId === null) return
-        // The reader's own rows travel with the ask (billing-table.ts): the host
-        // prices with them, so a session is priced the same on a restart as in
-        // the page that holds the settings.
-        const billing = readBillingRows(new URL(req.url ?? '/', 'http://local').searchParams)
-        sendPayload(res, sessionCost.get(sessionId, billing).then(value => ({ value })))
-      },
-    })
-
     register('session panel', {
       kind: 'exact',
       path: SESSION_PANEL_PATH,
@@ -543,8 +501,6 @@ export function registerRoutes(ctx: DshContext, scope: DshScope, config?: HostCo
       const services: [string, () => void][] = [
         ...(ownsUsage ? [['usage', () => usage.dispose()] as [string, () => void]] : []),
         ['peakrate', () => peakrate.dispose()],
-        ['prices', () => prices.dispose()],
-        ['session cost', () => sessionCost.dispose()],
         ['session search', () => sessionSearch.dispose()],
         ['session panel', () => sessionPanel.dispose()],
         ['session rewind', () => sessionRewind.dispose()],
